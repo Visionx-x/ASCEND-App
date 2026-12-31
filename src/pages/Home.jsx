@@ -1,4 +1,5 @@
 import Warrior from '../components/Warrior.jsx';
+import BossBattle from '../components/BossBattle.jsx';
 import MissionCard, { TimerButton } from '../components/MissionCard.jsx';
 import { ATTR_META, SLOTS } from '../lib/constants.js';
 import { bossOf, doneCount, todaysMissions } from '../lib/game.js';
@@ -32,16 +33,7 @@ export default function Home({ state, heroRef, onToggle, onAdd, timerProps }) {
         </section>
       )}
 
-      <section className="glass-card rounded-2xl p-3">
-        <div className="flex justify-between text-xs">
-          <span className="font-display font-bold tracking-wider text-white">👹 {boss.name}</span>
-          <span className={boss.dead ? 'text-emerald-glow font-bold' : 'text-red-300'}>{boss.dead ? 'DEFEATED' : `${boss.hp} / ${boss.max} HP`}</span>
-        </div>
-        <div className="h-2 mt-2 rounded-full bg-white/[0.06] overflow-hidden">
-          <div className="h-full bg-red-500 transition-all duration-700" style={{ width: `${(boss.hp / boss.max) * 100}%` }} />
-        </div>
-        <p className="mt-1 text-[10px] text-slate-400">Weekly boss. Each XP you earn is 1 damage. New boss on Monday.</p>
-      </section>
+      <BossBattle state={state} name={boss.name} hp={boss.dead ? 0 : boss.hp} max={boss.max} />
 
       <section>
         <div className="flex items-center justify-between mb-2">

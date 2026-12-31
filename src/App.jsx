@@ -3,18 +3,23 @@ import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import MissionModal from './components/MissionModal.jsx';
 import LevelUp from './components/LevelUp.jsx';
+import BossLaugh from './components/BossLaugh.jsx';
 import Particles from './components/Particles.jsx';
 import Home from './pages/Home.jsx';
 import Missions from './pages/Missions.jsx';
 import Character from './pages/Character.jsx';
 import Stats from './pages/Stats.jsx';
 import Profile from './pages/Profile.jsx';
+import Arena from './pages/Arena.jsx';
+import More from './pages/More.jsx';
+import About from './pages/About.jsx';
 import * as game from './lib/game.js';
 import { loadState, saveState } from './lib/storage.js';
 import { playChime } from './lib/sound.js';
 import { ATTR_META, TIERS } from './lib/constants.js';
 import { askPermission, canRemind, syncReminders } from './lib/reminders.js';
 import './theme.css';
+import './mobile.css';
 
 export default function App() {
   const [state, setState] = useState(loadState);
@@ -111,6 +116,9 @@ export default function App() {
     missions: <Missions state={state} onToggle={toggle} onAdd={add} onEdit={(mission) => setEditing({ mission })} timerProps={timerProps} />,
     character: <Character state={state} onTitle={(t) => { patch({ activeTitle: t }); notify('TITLE EQUIPPED'); }} />,
     stats: <Stats state={state} />,
+    arena: <Arena state={state} />,
+    more: <More onOpen={setTab} />,
+    about: <About onBack={() => setTab('more')} />,
     profile: (
       <Profile
         state={state}
@@ -143,6 +151,7 @@ export default function App() {
           />
         )}
         {levelUp && <LevelUp state={state} fromLevel={levelUp.from} level={levelUp.to} onClose={() => setLevelUp(null)} />}
+        {state.laugh && !levelUp && <BossLaugh laugh={state.laugh} boss={game.bossOf(state)} onClose={() => patch({ laugh: null })} />}
         {toast && <div role="status" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-card-emerald text-xs font-display tracking-wider text-emerald-glow whitespace-nowrap">{toast.text}</div>}
       </div>
     </div>

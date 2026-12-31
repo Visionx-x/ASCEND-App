@@ -10,9 +10,9 @@
     "android": "vite build && cap sync android && cap open android"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
-    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2",
     "@fontsource/inter": "^6.0.1",
     "@fontsource/rajdhani": "^6.0.0",
     "@fontsource/space-grotesk": "^6.0.1",

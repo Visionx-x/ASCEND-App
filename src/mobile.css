@@ -1,0 +1,34 @@
+/* Phone sizing for every screen. Imported after the other styles. */
+
+/* One phone-width column, full height, also on a wide computer screen */
+.app-shell { width: 100% !important; max-width: 430px; height: 100vh !important; height: 100dvh !important; margin: 0 auto; }
+@media (min-width: 640px) {
+  .app-shell { height: min(900px, calc(100dvh - 32px)) !important; }
+}
+@media (max-width: 639px) {
+  .app-shell { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+}
+
+/* Keep clear of the notch and the gesture bar */
+.app-shell header { padding-top: max(12px, env(safe-area-inset-top)) !important; }
+.app-shell nav { padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+.app-shell main { min-height: 0; overflow-x: hidden; padding-left: 14px; padding-right: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+
+/* Text that was too small to read on a phone */
+.app-shell .text-\[8px\] { font-size: 10px; }
+.app-shell .text-\[9px\] { font-size: 11px; }
+.app-shell .text-\[10px\] { font-size: 11.5px; }
+.app-shell .text-\[11px\] { font-size: 12.5px; }
+.app-shell .text-xs { font-size: 13px; line-height: 1.45; }
+
+/* Easy to tap; 16px inputs stop the screen zooming in */
+.app-shell nav button { min-width: 56px; min-height: 48px; }
+.app-shell input:not([type="file"]), .app-shell select, .app-shell textarea { font-size: 16px !important; min-height: 44px; min-width: 0; }
+
+/* Small phones */
+@media (max-width: 370px) {
+  .app-shell main { padding-left: 10px; padding-right: 10px; }
+  .app-shell nav span { letter-spacing: 0; font-size: 10px; }
+  .app-shell .text-4xl { font-size: 1.9rem; }
+  .app-shell .text-3xl { font-size: 1.6rem; }
+}
