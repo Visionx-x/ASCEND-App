@@ -3,67 +3,101 @@ import { createPortal } from 'react-dom';
 import Warrior from './Warrior.jsx';
 import { TIER_DAMAGE, tierIndexOf } from '../lib/game.js';
 
-const STYLES = ['QUICK PUNCH', 'KATANA SLASH', 'STORM LIGHTNING', 'ROYAL BLADE', 'TITAN SMASH', 'LEGEND BEAM'];
-const COLORS = ['#CBD5E1', '#00FF9C', '#22D3EE', '#FBBF24', '#FF4D4D', '#00FF9C'];
+const STYLES = ['FURY COMBO', 'CROSS SLASH', 'STORM LIGHTNING', 'ROYAL BLADE RAIN', 'TITAN SMASH', 'LEGEND BEAM'];
+const COLORS = ['#3896FF', '#2DF0A0', '#AF82FF', '#FFC83D', '#FF5A64', '#2DFFAA'];
+// how each warrior moves while attacking
+const MOVES = ['bb-lunge', 'bb-lunge', 'bb-cast', 'bb-cast', 'bb-leap', 'bb-recoil'];
 
 const CSS = `
-.bb-dash{animation:bbDash 1.6s ease-in-out both}
-.bb-hurt{animation:bbHurt .5s .55s ease-in-out 2}
-.bb-slash{animation:bbSlash .45s .55s ease-out both}
-.bb-num{animation:bbNum 1s .6s ease-out both}
+.bb-screen{animation:bbIn .2s ease-out both}
+.bb-title{animation:bbTitle .45s cubic-bezier(.2,.9,.3,1.5) both}
+.bb-aura{animation:bbAura .9s ease-in both}
+.bb-lunge{animation:bbLunge 1.3s .35s ease-in-out both}
+.bb-cast{animation:bbCast 1.5s .2s ease-in-out both}
+.bb-leap{animation:bbLeap 1.1s .25s cubic-bezier(.5,0,.5,1) both}
+.bb-recoil{animation:bbRecoil 1.6s .3s ease-in-out both}
+.bb-hurt{animation:bbHurt .4s .9s ease-in-out 3}
+.bb-slash{animation:bbSlash .5s ease-out both}
+.bb-num{animation:bbNum 1.3s 1s cubic-bezier(.2,.9,.3,1.4) both}
 .bb-idle{animation:bbIdle 3s ease-in-out infinite}
-.bb-punch{animation:bbPunch .3s .4s ease-out 3 both;transform-origin:center}
-.bb-bolt{animation:bbBolt .25s .45s steps(2) 4 both}
-.bb-drop{animation:bbDrop .5s .4s cubic-bezier(.6,0,1,.6) both}
-.bb-wave{animation:bbWave .7s .75s ease-out both;transform-origin:60px 100px}
-.bb-quake{animation:bbQuake .09s .75s linear 8}
-.bb-beam{animation:bbBeam 1s .45s ease-out both;transform-origin:left center}
-@keyframes bbPunch{from{opacity:0;transform:scale(.3)}50%{opacity:1}to{opacity:0;transform:scale(1.3)}}
-@keyframes bbBolt{from{opacity:0}50%{opacity:1}to{opacity:0}}
-@keyframes bbDrop{from{opacity:0;transform:translateY(-220px)}20%{opacity:1}to{opacity:1;transform:translateY(0)}}
-@keyframes bbWave{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(2)}}
-@keyframes bbQuake{25%{translate:-9px 5px}75%{translate:9px -5px}}
-@keyframes bbBeam{from{opacity:0;transform:scaleX(0)}25%{opacity:1;transform:scaleX(1)}80%{opacity:1}to{opacity:0}}
-@keyframes bbDash{35%,55%{transform:translateX(34px) scale(1.08)}}
-@keyframes bbHurt{25%{transform:translateX(10px) rotate(4deg);filter:brightness(2.5)}75%{transform:translateX(-8px) rotate(-3deg)}}
+.bb-pop{animation:bbPop .35s ease-out both;transform-origin:center;transform-box:fill-box}
+.bb-bolt{animation:bbBolt .28s steps(2) 4 both}
+.bb-drop{animation:bbDrop .45s cubic-bezier(.6,0,1,.6) both}
+.bb-wave{animation:bbWave .7s .9s ease-out both;transform-origin:center;transform-box:fill-box}
+.bb-beam{animation:bbBeam 1.1s .7s ease-out both;transform-origin:left center}
+.bb-flash{animation:bbFlash .4s .9s ease-out both}
+.bb-spark{animation:bbSpark .7s .92s ease-out both}
+.bb-shake{animation:bbShake .08s .9s linear 6}
+.bb-quake{animation:bbShake .09s .8s linear 12}
+.bb-drain{animation:bbDrain .9s 1.1s ease-in-out both}
+@keyframes bbIn{from{opacity:0}}
+@keyframes bbTitle{from{opacity:0;transform:scale(2.2);letter-spacing:.8em}}
+@keyframes bbAura{from{opacity:0;transform:scale(1.8)}50%{opacity:.9}to{opacity:0;transform:scale(.4)}}
+@keyframes bbLunge{25%{transform:translateX(-16px) scale(.95)}50%,70%{transform:translateX(48px) scale(1.15)}}
+@keyframes bbCast{30%,70%{transform:translateY(-18px) scale(1.12);filter:brightness(1.6)}}
+@keyframes bbLeap{45%{transform:translate(24px,-70px) scale(1.15)}65%{transform:translate(48px,8px) scale(1.2,.85)}}
+@keyframes bbRecoil{25%{transform:scale(.92);filter:brightness(1.8)}40%,75%{transform:translateX(-18px) scale(1.1)}}
+@keyframes bbHurt{25%{transform:translateX(18px) rotate(8deg) scale(.92);filter:brightness(3)}75%{transform:translateX(-6px) rotate(-4deg)}}
 @keyframes bbSlash{from{stroke-dashoffset:220;opacity:1}60%{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:0;opacity:0}}
-@keyframes bbNum{from{opacity:0;transform:translateY(20px) scale(.4)}30%{opacity:1;transform:translateY(0) scale(1.3)}to{opacity:0;transform:translateY(-60px) scale(1)}}
+@keyframes bbNum{from{opacity:0;transform:scale(3)}25%{opacity:1;transform:scale(1)}75%{opacity:1}to{opacity:0;transform:translateY(-55px)}}
 @keyframes bbIdle{50%{translate:0 -6px}}
-@media (prefers-reduced-motion:reduce){[class*="bb-"]{animation:none!important}}
+@keyframes bbPop{from{opacity:0;transform:scale(.2)}50%{opacity:1}to{opacity:0;transform:scale(1.5)}}
+@keyframes bbBolt{from,to{opacity:0}50%{opacity:1}}
+@keyframes bbDrop{from{opacity:0;transform:translateY(-240px)}20%,80%{opacity:1}to{opacity:0;transform:translateY(0)}}
+@keyframes bbWave{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(2.2)}}
+@keyframes bbBeam{from{opacity:0;transform:scaleX(0)}25%{opacity:1;transform:scaleX(1)}75%{opacity:1}to{opacity:0;transform:scaleY(.1)}}
+@keyframes bbFlash{from{opacity:0}30%{opacity:.55}to{opacity:0}}
+@keyframes bbSpark{from{opacity:1;transform:rotate(var(--a)) translateX(10px)}to{opacity:0;transform:rotate(var(--a)) translateX(110px) scaleX(.2)}}
+@keyframes bbShake{25%{translate:-8px 4px}75%{translate:8px -4px}}
+@keyframes bbDrain{from{width:var(--from)}}
+.reduced-motion [class*="bb-"]{animation:none!important}
+.reduced-motion .bb-fx{display:none}
+@media (prefers-reduced-motion:reduce){[class*="bb-"]{animation:none!important}.bb-fx{display:none}}
 `;
 
-/* One attack effect for each warrior */
+const after = (s) => ({ animationDelay: `${s}s` });
+
+/* One attack effect for each warrior. All of them hit at about 0.9s. */
 function Attack({ tier, color }) {
   const line = { fill: 'none', stroke: color, strokeLinecap: 'round', strokeLinejoin: 'round' };
   return (
-    <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full overflow-visible" style={{ filter: `drop-shadow(0 0 8px ${color})` }}>
-      {tier === 0 && [[40, 45], [78, 62], [56, 84]].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}><path className="bb-punch" style={{ animationDelay: `${0.4 + i * 0.22}s` }} d="M0-22L6-7 21-11 11 1 22 12 6 9 2 23-5 9-20 14-11 1-21-10-6-8z" fill={color} /></g>
-      ))}
-      {tier === 1 && <path className="bb-slash" d="M6 108Q60 84 114 10M16 20Q66 62 110 112" {...line} strokeWidth="6" strokeDasharray="220" />}
-      {tier === 2 && ['M34-40L20 20h18L24 72', 'M66-50L52 10h20L46 100', 'M98-40L82 16h18L84 70'].map((d, i) => (
-        <path key={d} className="bb-bolt" style={{ animationDelay: `${0.45 + i * 0.12}s` }} d={d} {...line} strokeWidth="5" />
-      ))}
-      {tier === 3 && (
-        <g className="bb-drop">
-          <path d="M52-20h16v96l-8 16-8-16z" fill="#FDF6D8" stroke={color} strokeWidth="3" />
-          <path d="M34-22h52M60-24v-26" {...line} strokeWidth="9" />
+    <svg viewBox="0 0 120 120" className="bb-fx absolute inset-0 w-full h-full overflow-visible" style={{ filter: `drop-shadow(0 0 8px ${color})` }}>
+      {tier === 0 && [[35, 42], [82, 56], [48, 82], [78, 88], [60, 60]].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${i === 4 ? 1.8 : 1})`}>
+          <path className="bb-pop" style={after(0.6 + i * 0.13)} d="M0-22L6-7 21-11 11 1 22 12 6 9 2 23-5 9-20 14-11 1-21-10-6-8z" fill={i % 2 ? '#fff' : color} />
         </g>
-      )}
+      ))}
+      {tier === 1 && ['M6 108Q60 84 114 10', 'M12 12Q66 62 112 114', 'M60-20Q76 60 60 140'].map((d, i) => (
+        <path key={d} className="bb-slash" style={after(0.65 + i * 0.18)} d={d} {...line} strokeWidth={i === 2 ? 11 : 7} strokeDasharray="220" />
+      ))}
+      {tier === 2 && ['M34-60L20 10h18L24 92', 'M66-70L52 0h20L46 110', 'M98-60L82 6h18L84 90'].map((d, i) => (
+        <path key={d} className="bb-bolt" style={after(0.7 + i * 0.12)} d={d} {...line} strokeWidth="6" />
+      ))}
+      {tier === 3 && [[-38, 0.55], [38, 0.68], [0, 0.82]].map(([x, t]) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <g className="bb-drop" style={after(t)}>
+            <path d="M52-10h16v90l-8 18-8-18z" fill="#FDF6D8" stroke={color} strokeWidth="3" />
+            <path d="M36-12h48M60-14v-24" {...line} strokeWidth="9" />
+          </g>
+        </g>
+      ))}
       {tier === 4 && (<>
-        <g className="bb-drop">
-          <path d="M60-70V30" stroke="#6B4423" strokeWidth="10" />
-          <path d="M22 22h76l8 14v26l-8 12H22l-8-12V36z" fill="#2A2F36" stroke={color} strokeWidth="4" />
+        <g className="bb-drop" style={after(0.55)}>
+          <path d="M60-70V30" stroke="#6B4423" strokeWidth="11" />
+          <path d="M18 20h84l8 16v28l-8 14H18l-8-14V36z" fill="#2A2F36" stroke={color} strokeWidth="4" />
         </g>
-        <ellipse className="bb-wave" cx="60" cy="100" rx="55" ry="16" {...line} strokeWidth="6" />
+        <path className="bb-slash" style={after(0.95)} d="M60 100L30 112 4 106M60 100l34 14 24-8M60 100l-6 34" {...line} strokeWidth="5" strokeDasharray="220" />
+        <ellipse className="bb-wave" style={after(1.1)} cx="60" cy="100" rx="55" ry="16" {...line} strokeWidth="4" />
       </>)}
       {tier === 5 && (
         <g className="bb-beam">
-          <path d="M-90 44L130 20v80L-90 76z" fill={color} opacity=".55" />
-          <path d="M-90 56L130 44v32L-90 66z" fill="#fff" />
-          <circle cx="66" cy="60" r="34" {...line} strokeWidth="4" stroke="#D4AF37" />
+          <path d="M-100 40L140 6v108L-100 80z" fill={color} opacity=".5" />
+          <path d="M-100 52L140 36v48L-100 68z" fill="#fff" />
+          <circle cx="66" cy="60" r="36" {...line} strokeWidth="5" stroke="#D4AF37" />
+          <circle cx="66" cy="60" r="52" {...line} strokeWidth="2" strokeDasharray="10 8" />
         </g>
       )}
+      <circle className="bb-wave" cx="60" cy="60" r="40" {...line} strokeWidth="5" />
     </svg>
   );
 }
@@ -85,25 +119,27 @@ export function Monster({ dead, className }) {
 export default function BossBattle({ state, name, hp, max }) {
   const left = Math.max(0, hp);
   const tier = tierIndexOf(state);
+  const color = COLORS[tier];
   const boost = Math.round((TIER_DAMAGE[tier] - 1) * 100);
   const before = useRef({ name, hp: left });
   const [hit, setHit] = useState(null);
+  const width = (v) => `${Math.min(100, (v / max) * 100)}%`;
 
   useEffect(() => {
     const old = before.current;
     before.current = { name, hp: left };
-    if (old.name === name && left < old.hp) setHit({ damage: old.hp - left, id: Date.now() });
+    if (old.name === name && left < old.hp) setHit({ damage: old.hp - left, from: old.hp, id: Date.now() });
   }, [name, left]);
 
   useEffect(() => {
     if (!hit) return undefined;
-    const timer = setTimeout(() => setHit(null), left ? 1700 : 2600);
+    const timer = setTimeout(() => setHit(null), left ? 2600 : 3400);
     return () => clearTimeout(timer);
   }, [hit, left]);
 
-  const bar = (
+  const bar = (from) => (
     <div className="h-3 rounded-full bg-white/10 overflow-hidden">
-      <div className="h-full bg-red-500 transition-all duration-700" style={{ width: `${Math.min(100, (left / max) * 100)}%`, boxShadow: '0 0 12px #EF4444' }} />
+      <div className={`h-full bg-red-500 transition-all duration-700 ${from ? 'bb-drain' : ''}`} style={{ width: width(left), '--from': from && width(from), boxShadow: '0 0 12px #EF4444' }} />
     </div>
   );
 
@@ -117,26 +153,33 @@ export default function BossBattle({ state, name, hp, max }) {
             <span className="font-display font-bold tracking-wider text-white truncate">{name}</span>
             <span className="text-xs font-grotesk text-red-300 shrink-0">{left ? `${left} / ${max} HP` : '☠ DEFEATED'}</span>
           </div>
-          {bar}
+          {bar()}
           <p className="text-[11px] text-slate-400 mt-1.5">Weekly boss · {STYLES[tier]}{boost > 0 ? ` · +${boost}% damage` : ''}</p>
         </div>
       </div>
 
       {hit && createPortal(
-        <div key={hit.id} onClick={() => setHit(null)} role="status" className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4">
-          <div className={`w-full max-w-sm ${tier === 4 ? 'bb-quake' : ''}`}>
-            <div className="text-center font-display text-xl font-bold tracking-[0.25em] mb-6" style={{ color: COLORS[tier], textShadow: `0 0 16px ${COLORS[tier]}` }}>{STYLES[tier]}</div>
+        <div key={hit.id} onClick={() => setHit(null)} role="status" className="bb-screen fixed inset-0 z-[90] flex items-center justify-center overflow-hidden p-4" style={{ background: `radial-gradient(circle at 50% 45%, ${color}40, #02040af5 70%)` }}>
+          <div className="bb-fx bb-flash pointer-events-none absolute inset-0 opacity-0" style={{ background: color }} />
+          <div className={`relative w-full max-w-sm ${tier === 4 ? 'bb-quake' : 'bb-shake'}`}>
+            <div className="bb-title text-center font-display text-2xl font-bold tracking-[0.2em] mb-8" style={{ color, textShadow: `0 0 18px ${color}` }}>{STYLES[tier]}</div>
             <div className="flex items-center justify-between">
-              <div className={`${tier < 2 ? 'bb-dash' : ''} w-1/2`}><Warrior state={state} bare /></div>
+              <div className="relative w-1/2">
+                <div className="bb-fx bb-aura absolute inset-0 rounded-full border-4" style={{ borderColor: color, boxShadow: `0 0 30px ${color}, inset 0 0 30px ${color}` }} />
+                <div className={MOVES[tier]}><Warrior state={state} bare /></div>
+              </div>
               <div className="relative w-1/2">
                 <div className="bb-hurt"><Monster dead={!left} className="w-full" /></div>
-                <Attack tier={tier} color={COLORS[tier]} />
-                <div className="bb-num absolute inset-x-0 top-1/4 text-center font-display text-5xl font-bold text-gold" style={{ textShadow: '0 0 18px #000' }}>-{hit.damage}</div>
+                <Attack tier={tier} color={color} />
+                {Array.from({ length: 12 }, (_, i) => (
+                  <span key={i} className="bb-fx bb-spark absolute left-1/2 top-1/2 h-1 w-5 origin-left rounded-full opacity-0" style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#fff' : color }} />
+                ))}
+                <div className="bb-num absolute inset-x-0 top-1/4 text-center font-display text-6xl font-bold text-gold" style={{ textShadow: '0 4px 0 #7a1020, 0 0 18px #000' }}>-{hit.damage}</div>
               </div>
             </div>
-            {boost > 0 && <div className="text-center text-xs font-display tracking-widest text-gold mt-3">WARRIOR BONUS +{boost}%</div>}
+            {boost > 0 && <div className="text-center text-xs font-display tracking-widest text-gold mt-4">WARRIOR BONUS +{boost}%</div>}
             <div className="text-center font-display text-2xl font-bold tracking-widest text-white mt-6 mb-3">{left ? name : 'BOSS DEFEATED! 🏆'}</div>
-            {bar}
+            {bar(hit.from)}
             <div className="text-center text-xs text-slate-400 mt-2">{left} / {max} HP · tap to skip</div>
           </div>
         </div>,

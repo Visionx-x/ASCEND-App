@@ -1,89 +1,119 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Warrior, { FORMS } from '../components/Warrior.jsx';
 import { TIERS, TITLES } from '../lib/constants.js';
 import { ACHIEVEMENTS, levelOf } from '../lib/game.js';
 
-const RARITY = {
-  Emerald: 'border-emerald-accent/40 bg-emerald-accent/10',
-  Purple: 'border-purple-deep/40 bg-purple-deep/10',
-  Gold: 'border-gold/40 bg-gold/10',
-  Silver: 'border-slate-400/35 bg-slate-500/10',
-};
-const heading = 'font-display text-xs font-bold tracking-[0.2em] uppercase text-slate-300 mb-3';
+const RARITY = { Emerald: '#22e66b', Purple: '#a56bff', Gold: '#ffc83d', Silver: '#b9c6de' };
+const heading = 'font-display text-base font-bold text-white mb-2';
+
+const CSS = `
+.cs-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:14px 0;overscroll-behavior-x:contain}
+.cs-track::-webkit-scrollbar{display:none}
+.cs-slide{position:relative;flex:0 0 76%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:26px;padding:2px;overflow:hidden;isolation:isolate;background:#ffffff14;transform:scale(.86);opacity:.45;transition:transform .35s cubic-bezier(.2,.9,.3,1.4),opacity .35s}
+.cs-slide.on{transform:scale(1);opacity:1}
+.cs-slide.on::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:180%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(transparent 0 55%,var(--c) 80%,#fff 88%,transparent);animation:csSpin 3s linear infinite}
+@keyframes csSpin{to{rotate:1turn}}
+.cs-info{animation:csUp .35s ease-out both}
+@keyframes csUp{from{opacity:0;transform:translateY(10px)}}
+.reduced-motion .cs-slide::before,.reduced-motion .cs-info{animation:none}
+@media (prefers-reduced-motion:reduce){.cs-slide::before,.cs-info{animation:none!important}.cs-slide{transition:none}}
+`;
 
 export default function Character({ state, onTitle }) {
   const level = levelOf(state);
   const current = Math.max(0, TIERS.filter((t) => level >= t.minLevel).length - 1);
-  const [picked, setPicked] = useState(null); // null = my own form
-  const index = picked ?? current;
+  const [index, setIndex] = useState(current);
+  const track = useRef(null);
+  const slides = useRef([]);
   const tier = TIERS[index];
   const form = FORMS[index] ?? FORMS[FORMS.length - 1];
   const locked = level < tier.minLevel;
   const left = tier.minLevel - level;
 
-  return (
-    <div className="view-enter space-y-4">
-      <section className="glass-card rounded-3xl p-1.5" style={{ borderColor: `${form.main}66`, boxShadow: `0 0 28px ${form.main}33` }}>
-        <Warrior key={index} state={state} compact={false} previewLevel={index === current ? undefined : tier.minLevel} />
-      </section>
+  const centerOf = (el) => el.offsetLeft + el.offsetWidth / 2;
+  const goTo = (i, behavior = 'smooth') => {
+    const box = track.current;
+    box.scrollTo({ left: centerOf(slides.current[i]) - box.clientWidth / 2, behavior });
+  };
 
-      <section className="glass-card rounded-2xl p-4">
-        <h3 className={heading}>Evolution Tiers · tap to preview</h3>
-        <div className="grid grid-cols-3 gap-2">
+  useEffect(() => { goTo(current, 'auto'); }, []);
+
+  const onScroll = () => {
+    const mid = track.current.scrollLeft + track.current.clientWidth / 2;
+    const gaps = slides.current.slice(0, TIERS.length).map((el) => Math.abs(centerOf(el) - mid));
+    setIndex(gaps.indexOf(Math.min(...gaps)));
+  };
+
+  return (
+    <div className="ui-app view-enter space-y-4">
+      <style>{CSS}</style>
+
+      <section>
+        <div ref={track} onScroll={onScroll} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()} className="cs-track relative">
+          <div className="shrink-0" style={{ flexBasis: 'calc(12% - 12px)' }} />
           {TIERS.map((t, i) => {
-            const got = level >= t.minLevel;
             const color = FORMS[i]?.main ?? t.color;
             return (
-              <button key={t.tier} onClick={() => setPicked(i)} aria-pressed={i === index}
-                className="rounded-xl p-2 text-center border bg-white/[0.03] active:scale-95 transition"
-                style={{ borderColor: i === index ? color : 'rgba(255,255,255,.08)', boxShadow: i === index ? `0 0 14px ${color}66` : 'none' }}>
-                <div className="font-display text-sm font-bold" style={{ color }}>{got ? '' : '🔒 '}{t.tier}</div>
-                <div className="text-[10px] text-slate-200 truncate">{t.name}</div>
-                <div className="text-[9px] text-slate-500">LVL {t.minLevel}+</div>
-              </button>
+              <div key={t.tier} ref={(el) => { slides.current[i] = el; }} onClick={() => goTo(i)}
+                className={`cs-slide ${i === index ? 'on' : ''}`} style={{ '--c': color, boxShadow: i === index ? `0 0 26px ${color}66` : 'none' }}>
+                <div className="h-full min-h-[220px] rounded-[24px] p-1.5" style={{ background: `radial-gradient(circle at 50% 0%, ${color}40, #070d20 65%)` }}>
+                  {/* only the visible card and its neighbours draw a warrior, to keep the phone smooth */}
+                  {Math.abs(i - index) <= 1 && <Warrior state={state} previewLevel={i === current ? undefined : t.minLevel} />}
+                </div>
+                {level < t.minLevel && <div className="absolute right-3 top-3 text-xl">🔒</div>}
+              </div>
             );
           })}
+          <div className="shrink-0" style={{ flexBasis: 'calc(12% - 12px)' }} />
         </div>
 
-        <div className="mt-3 rounded-xl border border-white/10 bg-black/30 p-3">
-          <p className="text-xs text-slate-300">{form.power}</p>
-          {locked ? (
-            <>
-              <div className="flex justify-between text-[11px] font-display tracking-wider mt-2 mb-1">
-                <span style={{ color: form.main }}>{left} {left === 1 ? 'LEVEL' : 'LEVELS'} TO UNLOCK</span>
-                <span className="text-slate-400">{level} / {tier.minLevel}</span>
-              </div>
-              <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full rounded-full" style={{ width: `${(level / tier.minLevel) * 100}%`, background: form.main }} />
-              </div>
-            </>
-          ) : (
-            <p className="text-[11px] font-display tracking-wider mt-2" style={{ color: form.main }}>✓ {index === current ? 'YOUR FORM NOW' : 'UNLOCKED'}</p>
+        <div className="flex justify-center gap-1">
+          {TIERS.map((t, i) => (
+            <button key={t.tier} onClick={() => goTo(i)} aria-label={`Show ${t.name}`} aria-pressed={i === index} className="p-1.5">
+              <span className="block h-1.5 rounded-full transition-all duration-300" style={{ width: i === index ? 22 : 6, background: i === index ? form.main : '#ffffff40' }} />
+            </button>
+          ))}
+        </div>
+
+        <div key={index} className="cs-info mt-2 text-center px-4">
+          <div className="font-display text-2xl font-bold text-white">{tier.name}</div>
+          <div className="text-xs font-bold" style={{ color: form.main }}>
+            {locked ? `${left} ${left === 1 ? 'level' : 'levels'} to unlock` : index === current ? 'Your form now' : 'Unlocked'}
+          </div>
+          <p className="text-xs text-slate-300 mt-1">{form.power}</p>
+          {locked && (
+            <div className="h-1.5 mt-2 mx-auto max-w-[220px] rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full" style={{ width: `${(level / tier.minLevel) * 100}%`, background: form.main }} />
+            </div>
           )}
-          {index !== current && (
-            <button onClick={() => setPicked(null)} className="mt-2 text-[11px] text-slate-400 underline">Back to my character</button>
-          )}
+          {index !== current && <button onClick={() => goTo(current)} className="mt-2 text-xs text-slate-400 underline">Back to my character</button>}
         </div>
       </section>
 
-      <section className="glass-card rounded-2xl p-4">
-        <h3 className={heading}>Equipped Title</h3>
-        <div className="flex flex-wrap gap-2">
+      <section>
+        <h3 className={heading}>Equipped title</h3>
+        <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {TITLES.map((t) => (
-            <button key={t} onClick={() => onTitle(t)} className={`px-3 py-1.5 rounded-xl text-[10px] font-display tracking-wider border ${state.activeTitle === t ? 'bg-emerald-accent/20 text-emerald-glow border-emerald-glow/50' : 'bg-white/[0.03] text-slate-400 border-white/10'}`}>{t}</button>
+            <button key={t} onClick={() => onTitle(t)} className={`shrink-0 px-3 py-2 rounded-full text-xs font-display ${state.activeTitle === t ? 'ui-go font-bold' : 'ui-panel text-slate-300'}`}>{t}</button>
           ))}
         </div>
       </section>
-      <section className="glass-card rounded-2xl p-4">
+
+      <section>
         <h3 className={heading}>Achievements</h3>
         <div className="grid grid-cols-2 gap-2.5">
           {ACHIEVEMENTS.map((a) => {
             const got = state.unlocked.includes(a.id);
+            const color = RARITY[a.rarity];
+            const value = Math.min(a.value(state), a.goal);
             return (
-              <div key={a.id} className={`rounded-xl p-3 border ${RARITY[a.rarity]} ${got ? '' : 'opacity-50 grayscale'}`}>
-                <div className="text-[9px] font-display tracking-widest uppercase text-slate-300">{got ? `✓ ${a.rarity}` : `${Math.min(a.value(state), a.goal)} / ${a.goal}`}</div>
-                <div className="font-display text-xs font-bold text-white mt-0.5">{a.title}</div>
-                <div className="text-[10px] text-slate-300 mt-1 leading-snug">{a.desc}</div>
+              <div key={a.id} className="ui-panel rounded-2xl p-3" style={got ? { borderColor: color, boxShadow: `0 0 16px ${color}44` } : undefined}>
+                <div className="text-[11px]" style={{ color }}>{got ? `✓ ${a.rarity}` : `${value} / ${a.goal}`}</div>
+                <div className="font-display text-sm font-bold text-white mt-0.5">{a.title}</div>
+                <div className="text-[11px] text-slate-400 mt-1 leading-snug">{a.desc}</div>
+                <div className="h-1 mt-2 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-full" style={{ width: `${got ? 100 : (value / a.goal) * 100}%`, background: color }} />
+                </div>
               </div>
             );
           })}
