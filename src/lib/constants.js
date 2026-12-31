@@ -26,7 +26,7 @@ export const TIERS = [
 ];
 
 export const SLOTS = ['Morning', 'Work', 'Night'];
-export const AVATARS = ['⚔️', '🐺', '🦅', '🔥', '🐉', '🧠'];
+export const AVATARS = ['🎧', '⚔️', '⚡', '👑', '🔨', '🛡️'];
 export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]; // Sunday first
 export const BOSSES = ['The Procrastinator', 'Sloth Titan', 'Doomscroll Hydra', 'The Snooze Wraith'];
 export const BOSS_HP = 1000;

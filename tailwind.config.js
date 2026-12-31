@@ -8,7 +8,10 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
-        emerald: { accent: '#10B981', glow: '#00FF9C' },
+        emerald: {
+          accent: 'rgb(var(--accent-2) / <alpha-value>)',
+          glow: 'rgb(var(--accent) / <alpha-value>)',
+        },
         gold: '#D4AF37',
         purple: { deep: '#8B5CF6' },
       },

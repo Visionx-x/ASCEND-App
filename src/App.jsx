@@ -12,8 +12,9 @@ import Profile from './pages/Profile.jsx';
 import * as game from './lib/game.js';
 import { loadState, saveState } from './lib/storage.js';
 import { playChime } from './lib/sound.js';
-import { ATTR_META } from './lib/constants.js';
+import { ATTR_META, TIERS } from './lib/constants.js';
 import { askPermission, canRemind, syncReminders } from './lib/reminders.js';
+import './theme.css';
 
 export default function App() {
   const [state, setState] = useState(loadState);
@@ -28,6 +29,10 @@ export default function App() {
   const seen = useRef(state.unlocked);
 
   useEffect(() => saveState(state), [state]);
+
+  // Colour the app to match the current character
+  const tierNumber = Math.max(1, TIERS.filter((t) => game.levelOf(state) >= t.minLevel).length);
+  useEffect(() => { document.documentElement.dataset.tier = tierNumber; }, [tierNumber]);
 
   // Announce new achievements
   useEffect(() => {
