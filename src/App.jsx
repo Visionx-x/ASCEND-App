@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState } from 'react';
+import Header from './components/Header.jsx';
+import BottomNav from './components/BottomNav.jsx';
+import MissionModal from './components/MissionModal.jsx';
+import LevelUp from './components/LevelUp.jsx';
+import Particles from './components/Particles.jsx';
+import Home from './pages/Home.jsx';
+import Missions from './pages/Missions.jsx';
+import Character from './pages/Character.jsx';
+import Stats from './pages/Stats.jsx';
+import Profile from './pages/Profile.jsx';
+import * as game from './lib/game.js';
+import { loadState, saveState } from './lib/storage.js';
+import { playChime } from './lib/sound.js';
+import { ATTR_META } from './lib/constants.js';
+import { askPermission, canRemind, syncReminders } from './lib/reminders.js';
+
+export default function App() {
+  const [state, setState] = useState(loadState);
+  const [tab, setTab] = useState('home');
+  const [editing, setEditing] = useState(null); // { mission } while the form is open
+  const [levelUp, setLevelUp] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [unread, setUnread] = useState(true);
+  const fx = useRef(null);
+  const hero = useRef(null);
+  const main = useRef(null);
+  const seen = useRef(state.unlocked);
+
+  useEffect(() => saveState(state), [state]);
+
+  // Announce new achievements
+  useEffect(() => {
+    const next = game.unlockAchievements(state);
+    if (next !== state) return setState(next);
+    const fresh = game.ACHIEVEMENTS.find((a) => state.unlocked.includes(a.id) && !seen.current.includes(a.id));
+    seen.current = state.unlocked;
+    if (fresh) setToast({ text: `🏆 UNLOCKED: ${fresh.title}` });
+  }, [state]);
+
+  const { reminder, missions, done } = state;
+  useEffect(() => { syncReminders(state); }, [reminder, missions, done, state.today]);
+  useEffect(() => { main.current.scrollTop = 0; }, [tab]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 1800);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // New day while the app is open or resumed
+  useEffect(() => {
+    const check = () => setState((s) => game.rollover(s));
+    const timer = setInterval(check, 30000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+
+  const notify = (text) => setToast({ text });
+
+  const toggle = (id, source) => {
+    const current = game.rollover(state);
+    const next = game.toggleMission(current, id);
+    setState(next);
+    if (current.done[id]) return;
+    const mission = current.missions.find((m) => m.id === id);
+    notify(`+${mission.xp} XP · +${ATTR_META[mission.attribute].short}`);
+    const leveled = game.levelOf(next) > game.levelOf(current);
+    if (state.settings.soundFx) playChime(leveled ? 'levelup' : 'complete');
+    if (state.settings.hapticVisuals && !state.settings.reducedMotion) { const from = source || hero.current; if (from) fx.current.burst(from, hero.current); };
+    if (leveled) setLevelUp({ from: game.levelOf(current), to: game.levelOf(next) });
+  };
+
+  // Finish the mission when its focus timer runs out, even after reopening the app
+  useEffect(() => {
+    if (!state.timer) return;
+    const t = setTimeout(() => {
+      const { id } = state.timer;
+      if (game.rollover(state).done[id]) setState((s) => ({ ...s, timer: null }));
+      else toggle(id);
+    }, Math.max(0, state.timer.endsAt - Date.now()));
+    return () => clearTimeout(t);
+  }, [state]);
+
+  const patch = (data) => setState((s) => ({ ...s, ...data }));
+  const timerProps = {
+    timer: state.timer,
+    onStart: (mission) => setState((s) => game.startTimer(s, mission)),
+    onStop: () => patch({ timer: null }),
+  };
+  const add = () => setEditing({});
+  const changeReminder = async (change) => {
+    if (change.on && canRemind() && !(await askPermission())) return notify('ALLOW NOTIFICATIONS IN SETTINGS');
+    setState((s) => ({ ...s, reminder: { ...s.reminder, ...change } }));
+  };
+  const replace = (next, text) => {
+    seen.current = next.unlocked || [];
+    setState(next);
+    notify(text);
+  };
+
+  const pages = {
+    home: <Home state={state} heroRef={hero} onToggle={toggle} onAdd={add} timerProps={timerProps} />,
+    missions: <Missions state={state} onToggle={toggle} onAdd={add} onEdit={(mission) => setEditing({ mission })} timerProps={timerProps} />,
+    character: <Character state={state} onTitle={(t) => { patch({ activeTitle: t }); notify('TITLE EQUIPPED'); }} />,
+    stats: <Stats state={state} />,
+    profile: (
+      <Profile
+        state={state}
+        notify={notify}
+        onPatch={patch}
+        onReminder={changeReminder}
+        onRestore={(next) => replace(next, 'BACKUP RESTORED')}
+        onSetting={(key) => setState((s) => ({ ...s, settings: { ...s.settings, [key]: !s.settings[key] } }))}
+        onReset={(kind) => {
+          if (!window.confirm('This erases your current progress. Continue?')) return;
+          replace(game.unlockAchievements(kind === 'fresh' ? game.freshState() : game.initialState()), 'PROGRESS RESET');
+          setTab('home');
+        }}
+      />
+    ),
+  };
+  return (
+    <div className="desktop-backdrop fixed inset-0 -z-0 flex items-center justify-center">
+      <div className={`app-shell flex flex-col ${state.settings.reducedMotion ? 'reduced-motion' : ''}`}>
+        <Particles ref={fx} ambient={state.settings.ambientParticles && !state.settings.reducedMotion} />
+        <Header state={state} unread={unread} onBell={() => { setUnread(false); notify(`STREAK · ${game.streakOf(state)} DAYS`); }} onProfile={() => setTab('profile')} />
+        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24">{pages[tab]}</main>
+        <BottomNav active={tab} onChange={setTab} />
+        {editing && (
+          <MissionModal
+            mission={editing.mission}
+            onClose={() => setEditing(null)}
+            onSave={(data) => { setState((s) => game.saveMission(s, data)); setEditing(null); notify(editing.mission ? 'MISSION SAVED' : 'NEW MISSION ADDED'); }}
+            onDelete={(id) => { if (!window.confirm('Delete this mission?')) return; setState((s) => game.deleteMission(s, id)); setEditing(null); notify('MISSION REMOVED'); }}
+          />
+        )}
+        {levelUp && <LevelUp state={state} fromLevel={levelUp.from} level={levelUp.to} onClose={() => setLevelUp(null)} />}
+        {toast && <div role="status" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-card-emerald text-xs font-display tracking-wider text-emerald-glow whitespace-nowrap">{toast.text}</div>}
+      </div>
+    </div>
+  );
+}

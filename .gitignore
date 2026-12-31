@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+*.keystore
+*.jks
+
+backup-before-upgrade/
+upgrade-ascend.mjs
