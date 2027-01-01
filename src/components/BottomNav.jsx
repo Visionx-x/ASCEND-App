@@ -15,7 +15,7 @@ export default function BottomNav({ active, onChange, onAdd }) {
   );
 
   return (
-    <nav className="absolute left-4 right-4 z-40 flex items-center rounded-full px-2 border border-white/10" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)', background: '#121826e6', backdropFilter: 'blur(16px)', boxShadow: '0 12px 30px #0009' }}>
+    <nav className="absolute left-4 right-4 z-40 flex items-center rounded-full px-2 border border-white/10" style={{ bottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 10px)', background: '#121826e6', backdropFilter: 'blur(16px)', boxShadow: '0 12px 30px #0009' }}>
       {item('home')}
       {item('missions')}
       <button onClick={onAdd} aria-label="Add Mission" className="ui-go w-14 h-14 shrink-0 rounded-full text-3xl leading-none">+</button>

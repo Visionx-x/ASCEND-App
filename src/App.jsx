@@ -17,6 +17,7 @@ import Chest from './pages/Chest.jsx';
 import Shop from './pages/Shop.jsx';
 import Owner from './pages/owner/Owner.jsx';
 import { heroOf } from './pages/items.jsx';
+import { useIsOwner } from './lib/owner.js';
 import { useBackButton } from './lib/back.js';
 import * as game from './lib/game.js';
 import { loadState, saveState } from './lib/storage.js';
@@ -33,6 +34,7 @@ export default function App() {
   const [levelUp, setLevelUp] = useState(null);
   const [toast, setToast] = useState(null);
   const [unread, setUnread] = useState(true);
+  const isOwner = useIsOwner();
   const fx = useRef(null);
   const hero = useRef(null);
   const main = useRef(null);
@@ -151,7 +153,7 @@ export default function App() {
     about: <About onBack={() => setTab('more')} />,
     chest: <Chest state={state} onPatch={patch} onBack={() => setTab('more')} />,
     shop: <Shop state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
-    owner: import.meta.env.DEV && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
+    owner: isOwner && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
     profile: (
       <Profile
         state={state}

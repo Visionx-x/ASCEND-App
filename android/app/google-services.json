@@ -12,7 +12,20 @@
           "package_name": "com.habitascend.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "172143083958-ho65lh1q8cqkt8egsq4c5j9hgsrumiu3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.habitascend.app",
+            "certificate_hash": "85073ba68c13ec8e992adeec6ddfba41c855530a"
+          }
+        },
+        {
+          "client_id": "172143083958-4gp8bphtjqqfb2sjaropk8o7ei9vdsb8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCiHrWHzfElR47glrgNsSzoo5SnTXWzK1k"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "172143083958-4gp8bphtjqqfb2sjaropk8o7ei9vdsb8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

@@ -1,3 +1,4 @@
+import { useIsOwner } from '../lib/owner.js';
 import Icon from '../components/Icon.jsx';
 import Warrior from '../components/Warrior.jsx';
 import { HeroArt, heroOf } from './items.jsx';
@@ -8,6 +9,7 @@ const card = (c) => ({ background: `linear-gradient(145deg, ${c}38, #10141f 75%)
 const badge = (c) => ({ color: c, border: `1px solid ${c}66`, background: `${c}22` });
 
 export default function More({ onOpen, state }) {
+  const isOwner = useIsOwner();
   const hero = heroOf(state.skin);
   const chest = state.chestDay === state.today ? 'Opened today' : doneCount(state) > 0 ? 'Daily chest ready' : 'Finish 1 quest';
   const row = (id, icon, title, text) => (
@@ -56,7 +58,7 @@ export default function More({ onOpen, state }) {
       <div className="ui-panel rounded-3xl overflow-hidden divide-y divide-white/10">
         {row('stats', '📊', 'Stats', 'Your progress and skills')}
         {row('about', 'ℹ️', 'About', 'How ASCEND works')}
-        {import.meta.env.DEV && row('owner', '🛠️', 'Owner', 'Add heroes and titles')}
+        {isOwner && row('owner', '🛠️', 'Owner', 'Add heroes and titles')}
       </div>
     </div>
   );

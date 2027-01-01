@@ -57,6 +57,7 @@ export default function Owner({ state, onPatch, onBack, notify }) {
           ))}
         </div>
       </section>
+      {import.meta.env.DEV && (<>
       <div className="flex gap-2">
         {[['heroes', 'Hero'], ['titles', 'Title']].map(([id, label]) => (
           <button key={id} onClick={() => { setKind(id); reset(); }} className={`flex-1 py-2 rounded-xl text-sm font-bold ${kind === id ? 'ui-go' : 'ui-panel text-slate-300'}`}>{label}</button>
@@ -105,6 +106,7 @@ export default function Owner({ state, onPatch, onBack, notify }) {
           <button onClick={() => window.confirm(`Delete ${item.name}?`) && send({ action: 'delete', kind, item })} className="text-red-300 text-xs">Delete</button>
         </div>
       ))}
+      </>)}
     </div>
   );
 }

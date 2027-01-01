@@ -32,3 +32,8 @@
   .app-shell .text-4xl { font-size: 1.9rem; }
   .app-shell .text-3xl { font-size: 1.6rem; }
 }
+
+/* Keep the last items above the bottom bar */
+.app-shell .app-scroll {
+  padding-bottom: calc(7rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) !important;
+}
