@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import { useState } from 'react';
 import { MAX_SHIELDS } from './Chest.jsx';
 import { CATALOG, HeroArt, RARITY, frameStyle } from './items.jsx';
@@ -19,8 +20,6 @@ export default function Shop({ state, onPatch, onBack, notify }) {
       onPatch({ [item.key]: on ? null : item.value });
       return;
     }
-    // a real limit needs an online counter, so released apps do not sell limited items yet
-    if (item.limit && !import.meta.env.DEV) return notify('LIMITED ITEMS OPEN SOON');
     if (coins < item.price) return notify(`${item.price - coins} MORE COINS NEEDED`);
     if (asking !== item.id) return setAsking(item.id);
     setAsking(null);
@@ -38,7 +37,7 @@ export default function Shop({ state, onPatch, onBack, notify }) {
     <div className="ui-app view-enter space-y-4">
       <div className="flex justify-between items-center">
         <button onClick={onBack} className="ui-panel rounded-full px-4 py-2 text-xs text-slate-200">‹ Back</button>
-        <span className="ui-panel rounded-full px-4 py-2 text-sm font-bold text-gold">🪙 {coins}</span>
+        <span className="ui-panel rounded-full px-4 py-2 text-sm font-bold text-gold"><Icon e="🪙" /> {coins}</span>
       </div>
       <h2 className="font-display text-2xl font-bold text-white">Item Shop</h2>
 
@@ -50,7 +49,7 @@ export default function Shop({ state, onPatch, onBack, notify }) {
 
       {tab === 'Shields' ? (
         <section className="ui-panel rounded-3xl p-6 text-center">
-          <div className="text-4xl">{'🛡️'.repeat(state.shields) || '—'}</div>
+          <div className="text-4xl">{state.shields ? Array.from({ length: state.shields }, (_, i) => <Icon key={i} e="🛡" />) : '—'}</div>
           <p className="text-sm text-slate-300 my-3">{state.shields} of {MAX_SHIELDS} shields. A shield can save a missed day.</p>
           <button onClick={buyShield} disabled={full || coins < SHIELD_PRICE} className="ui-go w-full py-3 rounded-2xl font-display font-bold disabled:opacity-40">{full ? 'SHIELDS FULL' : `BUY FOR ${SHIELD_PRICE} COINS`}</button>
         </section>
@@ -64,7 +63,7 @@ export default function Shop({ state, onPatch, onBack, notify }) {
             return (
               <section key={item.id} className="ui-card rounded-3xl p-3 text-center flex flex-col" style={{ background: `radial-gradient(circle at 50% 20%, ${color}55, #0a1020 70%)`, border: `1px solid ${on ? color : `${color}55`}` }}>
                 <div className="text-[11px] font-bold" style={{ color }}>{item.rarity}</div>
-                {item.limit > 0 && <div className="mx-auto mt-1 rounded-full border border-gold/60 bg-gold/15 px-2 text-[10px] font-bold text-gold">Limited · {item.limit} copies</div>}
+                {import.meta.env.DEV && item.limit > 0 && <div className="mx-auto mt-1 rounded-full border border-gold/60 bg-gold/15 px-2 text-[10px] font-bold text-gold">Limited · {item.limit} copies</div>}
                 <div className={`${tab === 'Heroes' ? 'h-40' : 'h-24'} flex items-center justify-center`}>
                   {tab === 'Heroes' && <HeroArt hero={item} className="h-36 w-full" />}
                   {tab === 'Titles' && <span className="font-display text-lg font-bold" style={{ color, textShadow: `0 0 12px ${color}` }}>« {item.name} »</span>}
@@ -73,7 +72,7 @@ export default function Shop({ state, onPatch, onBack, notify }) {
                 <div className="font-display text-sm font-bold text-white">{item.name}</div>
                 <div className="text-[10px] text-slate-300 mb-2 flex-1">{item.move && `Move: ${item.move}`}</div>
                 <button onClick={() => press(item)} className={`w-full py-2 rounded-xl text-xs font-bold ${got || coins >= item.price ? 'ui-go' : 'bg-white/10 text-slate-300'}`}>
-                  {on ? '✓ Equipped' : got ? 'Equip' : asking === item.id ? 'Tap to confirm' : item.limit && !import.meta.env.DEV ? 'Coming soon' : `🪙 ${item.price}`}
+                  {on ? '✓ Equipped' : got ? 'Equip' : asking === item.id ? 'Tap to confirm' : <><Icon e="🪙" /> {item.price}</>}
                 </button>
               </section>
             );

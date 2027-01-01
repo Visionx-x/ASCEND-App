@@ -9,13 +9,13 @@
       "effect": "phoenix",
       "id": "hero-1798762665035",
       "file": "hero-1798762665035.png",
-      "limit": 4,
+      "limit": 1,
       "fit": "contain",
       "zoom": 1,
       "posY": 50,
       "anim": "shine",
       "every": 6,
-      "theme": true,
+      "theme": false,
       "themeColor": "#7b2e9e"
     },
     {

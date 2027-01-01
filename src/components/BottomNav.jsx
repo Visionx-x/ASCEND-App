@@ -1,26 +1,26 @@
-/* Bottom bar. "More" stays lit on every page that opens from it. */
-const IN_MORE = ['more', 'profile', 'arena', 'about'];
+const ICONS = {
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  missions: 'M7 4h11v13a3 3 0 01-3 3H6a3 3 0 01-3-3h11V7M10 9h5M10 13h5',
+  character: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8l1.2 2.6 2.8.3-2 2 .5 2.8-2.5-1.4-2.5 1.4.5-2.8-2-2 2.8-.3z',
+  more: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+};
 
-const TABS = [
-  ['home', 'Home', <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" />],
-  ['missions', 'Missions', <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>],
-  ['character', 'Character', <><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6z" /><circle cx="12" cy="10" r="2.2" /></>],
-  ['stats', 'Stats', <><path d="M12 2l8 4.5v11L12 22l-8-4.5v-11z" /><path d="M12 22V12l8-5.500M12 12L4 6.500" /></>],
-  ['more', 'More', <><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></>],
-];
+export default function BottomNav({ active, onChange, onAdd }) {
+  const current = ICONS[active] ? active : 'more'; // sub pages belong to More
+  const item = (id) => (
+    <button key={id} onClick={() => onChange(id)} aria-label={id} aria-current={current === id ? 'page' : undefined} className="flex-1 h-14 flex flex-col items-center justify-center gap-1 active:scale-90 transition">
+      <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" style={{ stroke: current === id ? 'rgb(var(--accent))' : '#8b95a8' }}><path d={ICONS[id]} /></svg>
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: current === id ? 'rgb(var(--accent))' : 'transparent' }} />
+    </button>
+  );
 
-export default function BottomNav({ active, onChange }) {
   return (
-    <nav className="glass-nav absolute bottom-0 inset-x-0 z-30 flex items-center justify-around px-2 pt-2 pb-4">
-      {TABS.map(([id, label, icon]) => {
-        const on = id === 'more' ? IN_MORE.includes(active) : active === id;
-        return (
-          <button key={id} onClick={() => onChange(id)} aria-current={on ? 'page' : undefined} className={`flex flex-col items-center gap-1 px-3 py-1 ${on ? 'text-emerald-glow' : 'text-slate-500'}`}>
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
-            <span className="text-[10px] font-display tracking-widest uppercase">{label}</span>
-          </button>
-        );
-      })}
+    <nav className="absolute left-4 right-4 z-40 flex items-center rounded-full px-2 border border-white/10" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)', background: '#121826e6', backdropFilter: 'blur(16px)', boxShadow: '0 12px 30px #0009' }}>
+      {item('home')}
+      {item('missions')}
+      <button onClick={onAdd} aria-label="Add Mission" className="ui-go w-14 h-14 shrink-0 rounded-full text-3xl leading-none">+</button>
+      {item('character')}
+      {item('more')}
     </nav>
   );
 }

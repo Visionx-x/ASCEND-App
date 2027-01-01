@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import Warrior from '../components/Warrior.jsx';
 import BossBattle from '../components/BossBattle.jsx';
 import MissionCard, { TimerButton } from '../components/MissionCard.jsx';
@@ -54,7 +55,7 @@ export default function Home({ state, heroRef, onToggle, onAdd, timerProps }) {
         </section>
       ) : (
         <section className="ui-panel rounded-[28px] p-6 text-center">
-          <div className="text-5xl">{today.length ? '🏆' : '🌙'}</div>
+          <div className="text-5xl"><Icon e={today.length ? '🏆' : '🌙'} /></div>
           <div className="mt-2 font-display font-bold tracking-widest text-white">{today.length ? 'ALL QUESTS COMPLETE' : 'REST DAY'}</div>
         </section>
       )}
@@ -62,7 +63,7 @@ export default function Home({ state, heroRef, onToggle, onAdd, timerProps }) {
       <section className="grid grid-cols-3 gap-2">
         {[['🔥', streakOf(state), 'Streak'], ['⚡', `+${dailyXP(state)}`, 'XP today'], ['🛡️', state.shields, 'Shields']].map(([icon, v, label]) => (
           <div key={label} className="ui-panel rounded-2xl py-3 text-center">
-            <div className="text-lg leading-none">{icon}</div>
+            <div className="text-lg leading-none"><Icon e={icon} /></div>
             <div className="font-display text-2xl font-bold mt-1" style={{ color: 'rgb(var(--accent))' }}>{v}</div>
             <div className="text-[11px] text-slate-300">{label}</div>
           </div>

@@ -17,12 +17,12 @@ import Chest from './pages/Chest.jsx';
 import Shop from './pages/Shop.jsx';
 import Owner from './pages/owner/Owner.jsx';
 import { heroOf } from './pages/items.jsx';
+import { useBackButton } from './lib/back.js';
 import * as game from './lib/game.js';
 import { loadState, saveState } from './lib/storage.js';
 import { playChime } from './lib/sound.js';
 import { ATTR_META, TIERS } from './lib/constants.js';
 import { askPermission, canRemind, syncReminders } from './lib/reminders.js';
-import { SHOW_OWNER } from './lib/owner.js';
 import './theme.css';
 import './mobile.css';
 
@@ -64,7 +64,7 @@ export default function App() {
     if (next !== state) return setState(next);
     const fresh = game.ACHIEVEMENTS.find((a) => state.unlocked.includes(a.id) && !seen.current.includes(a.id));
     seen.current = state.unlocked;
-    if (fresh) setToast({ text: `🏆 UNLOCKED: ${fresh.title}` });
+    if (fresh) setToast({ text: `UNLOCKED: ${fresh.title}` });
   }, [state]);
 
   const { reminder, missions, done } = state;
@@ -130,17 +130,28 @@ export default function App() {
     notify(text);
   };
 
+  // Back closes a popup first, then goes up one page, then asks twice before exiting
+  useBackButton(() => {
+    if (editing) setEditing(null);
+    else if (levelUp) setLevelUp(null);
+    else if (state.laugh) patch({ laugh: null });
+    else if (['about', 'chest', 'shop', 'owner', 'profile', 'arena', 'stats'].includes(tab)) setTab('more');
+    else if (tab !== 'home') setTab('home');
+    else return false;
+    return true;
+  }, notify);
+
   const pages = {
     home: <Home state={state} heroRef={hero} onToggle={toggle} onAdd={add} timerProps={timerProps} />,
     missions: <Missions state={state} onToggle={toggle} onAdd={add} onEdit={(mission) => setEditing({ mission })} timerProps={timerProps} />,
     character: <Character state={state} onTitle={(t) => { patch({ activeTitle: t }); notify('TITLE EQUIPPED'); }} />,
     stats: <Stats state={state} />,
     arena: <Arena state={state} />,
-    more: <More onOpen={setTab} />,
+    more: <More onOpen={setTab} state={state} />,
     about: <About onBack={() => setTab('more')} />,
     chest: <Chest state={state} onPatch={patch} onBack={() => setTab('more')} />,
     shop: <Shop state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
-    owner: SHOW_OWNER && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
+    owner: import.meta.env.DEV && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
     profile: (
       <Profile
         state={state}
@@ -163,7 +174,7 @@ export default function App() {
         <Particles ref={fx} ambient={state.settings.ambientParticles && !state.settings.reducedMotion} />
         <Header state={state} unread={unread} onBell={() => { setUnread(false); notify(`STREAK · ${game.streakOf(state)} DAYS`); }} onProfile={() => setTab('profile')} />
         <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24">{pages[tab]}</main>
-        <BottomNav active={tab} onChange={setTab} />
+        <BottomNav active={tab} onChange={setTab} onAdd={add} />
         {editing && (
           <MissionModal
             mission={editing.mission}

@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { doneCount } from '../lib/game.js';
 
@@ -47,14 +48,14 @@ export default function Chest({ state, onPatch, onBack }) {
       <style>{CSS}</style>
       <div className="flex justify-between items-center">
         <button onClick={onBack} className="ui-panel rounded-full px-4 py-2 text-xs text-slate-200">‹ Back</button>
-        <span className="ui-panel rounded-full px-4 py-2 text-sm font-bold text-gold">🪙 {state.coins || 0}</span>
+        <span className="ui-panel rounded-full px-4 py-2 text-sm font-bold text-gold"><Icon e="🪙" /> {state.coins || 0}</span>
       </div>
       <section className="ui-panel rounded-3xl p-6 text-center">
         <h2 className="font-display text-2xl font-bold text-white">Daily Loot Chest</h2>
         <div className="h-44 flex items-center justify-center">
           {prize
-            ? <div className="lc-pop text-8xl">{prize.icon}</div>
-            : <div className={`text-8xl ${opening ? 'lc-shake' : ready ? 'lc-idle' : 'grayscale opacity-50'}`}>🎁</div>}
+            ? <div className="lc-pop text-8xl"><Icon e={prize.icon} /></div>
+            : <div className={`text-8xl ${opening ? 'lc-shake' : ready ? 'lc-idle' : 'grayscale opacity-50'}`}><Icon e="🎁" /></div>}
         </div>
         <p role="status" className="text-sm text-slate-300 mb-4">
           {prize ? `You won ${prize.text}!` : opened ? 'Opened today. Come back tomorrow.' : ready ? 'Your chest is ready.' : 'Complete 1 quest today to unlock it.'}

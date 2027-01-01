@@ -45,3 +45,8 @@
 @keyframes uiFloat{50%{transform:translateY(-5px)}}
 .reduced-motion .ui-quest,.reduced-motion .ui-float,.reduced-motion .ui-shine::after{animation:none}
 @media (prefers-reduced-motion:reduce){.ui-quest,.ui-float,.ui-shine::after{animation:none}}
+
+/* Softer glass look on every page */
+:root .ui-panel,:root[data-tier] .ui-panel{background:linear-gradient(150deg,rgb(var(--accent) / .09),rgb(255 255 255 / .025) 70%);border:1px solid rgb(var(--accent) / .22);box-shadow:inset 0 1px 0 #ffffff12,0 12px 28px #0007;-webkit-backdrop-filter: blur(10px); backdrop-filter:blur(10px)}
+.ui-app h2,.ui-app h3{letter-spacing:.02em}
+.ui-app button{-webkit-tap-highlight-color:transparent}

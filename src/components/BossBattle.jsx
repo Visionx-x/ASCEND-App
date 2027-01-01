@@ -190,7 +190,7 @@ export default function BossBattle({ state, name, hp, max }) {
         <div className="flex-1 min-w-0">
           <div className="flex justify-between gap-2 mb-1.5">
             <span className="font-display font-bold tracking-wider text-white truncate">{name}</span>
-            <span className="text-xs font-grotesk text-red-300 shrink-0">{left ? `${left} / ${max} HP` : '☠ DEFEATED'}</span>
+            <span className="text-xs font-grotesk text-red-300 shrink-0">{left ? `${left} / ${max} HP` : 'DEFEATED'}</span>
           </div>
           {bar()}
           <p className="text-[11px] text-slate-400 mt-1.5">Weekly boss · {style}{boost > 0 ? ` · +${boost}% damage` : ''}</p>
@@ -223,7 +223,7 @@ export default function BossBattle({ state, name, hp, max }) {
               </div>
             </div>
             {boost > 0 && <div className="text-center text-xs font-display tracking-widest text-gold mt-4">WARRIOR BONUS +{boost}%</div>}
-            <div className="text-center font-display text-2xl font-bold tracking-widest text-white mt-[min(1.5rem,3vh)] mb-3">{left ? name : 'BOSS DEFEATED! 🏆'}</div>
+            <div className="text-center font-display text-2xl font-bold tracking-widest text-white mt-[min(1.5rem,3vh)] mb-3">{left ? name : 'BOSS DEFEATED!'}</div>
             {bar(hit.from)}
             <div className="text-center text-xs text-slate-400 mt-2">{left} / {max} HP · tap to skip</div>
           </div>

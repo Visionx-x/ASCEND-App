@@ -1,3 +1,4 @@
+import Icon from '../components/Icon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { IS_SAMPLE, loadArena } from '../lib/arena.js';
 import { TIERS } from '../lib/constants.js';
@@ -56,9 +57,9 @@ export default function Arena({ state }) {
   return (
     <div className="ui-app view-enter space-y-4">
       <style>{CSS}</style>
-      <section className="ui-panel rounded-3xl p-4 flex items-center justify-between">
+      <section className="rounded-3xl p-4 flex items-center justify-between" style={{ background: `linear-gradient(145deg, ${color}38, #10141f 75%)`, border: `1px solid ${color}66`, boxShadow: `0 0 20px ${color}22` }}>
         <div>
-          <div className="font-display text-2xl font-bold text-white">⚔️ The Arena</div>
+          <div className="font-display text-2xl font-bold text-white"><Icon e="⚔" /> The Arena</div>
           <div className="text-xs text-slate-400">{total} heroes fighting this week</div>
           {IS_SAMPLE && <div className="mt-2 inline-block rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-[10px] font-display tracking-widest text-gold">PREVIEW · SAMPLE PLAYERS</div>}
         </div>
@@ -70,11 +71,12 @@ export default function Arena({ state }) {
         )}
       </section>
 
+      <h3 className="text-xs tracking-[0.15em] uppercase text-slate-400">Leagues</h3>
       <section ref={row} className="relative flex gap-2 overflow-x-auto snap-x py-1" style={{ scrollbarWidth: 'none' }} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}>
         {TIERS.map((t, i) => (
           <button key={t.tier} onClick={() => setPicked(i)} aria-pressed={picked === i} className="ui-card shrink-0 w-28 snap-center rounded-2xl py-3 text-center"
             style={{ background: `linear-gradient(180deg, ${t.color}${picked === i ? '66' : '1f'}, #0a1020)`, border: `1px solid ${picked === i ? t.color : '#ffffff1a'}` }}>
-            <div className="text-3xl">{EMOJIS[i]}</div>
+            <div className="text-3xl"><Icon e={EMOJIS[i]} /></div>
             <div className="text-xs font-display font-bold text-white">{t.name}</div>
             <div className="text-[10px] text-slate-400">{stages[i].total} heroes{i === mine ? ' · YOU' : ''}</div>
           </button>
@@ -87,7 +89,7 @@ export default function Arena({ state }) {
           {[1, 0, 2].filter((i) => ranked[i]).map((i) => (
             <div key={ranked[i].id} className="ar-up flex-1 min-w-0 text-center rounded-2xl px-1 pb-3"
               style={{ ...delay(i), paddingTop: i === 0 ? 32 : 12, background: `linear-gradient(180deg, ${color}55, #0a1020)`, border: `1px solid ${ranked[i].id === 'me' ? 'rgb(var(--accent))' : `${color}66`}`, ...frameStyle(ranked[i].frame) }}>
-              <div className={`text-3xl ${i === 0 ? 'ar-crown' : ''}`}>{MEDALS[i]}</div>
+              <div className={`text-3xl ${i === 0 ? 'ar-crown' : ''}`}><Icon e={MEDALS[i]} /></div>
               <div className="text-xs font-bold text-white truncate mt-1">{label(ranked[i])}</div>
               {heroOf(ranked[i].skin) && <HeroArt hero={heroOf(ranked[i].skin)} className="w-14 h-14 mx-auto" />}
               {ranked[i].title && <div className="text-[10px] text-gold truncate">« {ranked[i].title} »</div>}
@@ -96,10 +98,10 @@ export default function Arena({ state }) {
             </div>
           ))}
         </div>
-        <ol className="space-y-2" start={4}>
+        <ol className="space-y-2" start={4} aria-label="Other ranks">
           {ranked.slice(3).map((p, i) => (
             <li key={p.id} className="ar-up ui-panel flex items-center gap-3 rounded-2xl px-3 py-2.5" style={{ ...delay(i + 3), ...(p.id === 'me' && { borderColor: 'rgb(var(--accent))' }), ...frameStyle(p.frame) }}>
-              <span className="w-7 text-center font-display font-bold text-slate-400">{i + 4}</span>
+              <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-display font-bold text-slate-200">{i + 4}</span>
               <div className="flex-1 min-w-0">
                 <div className="text-sm text-white truncate">{label(p)}</div>
                 <div className="text-[10px] text-slate-400">{p.title ? `« ${p.title} » · ` : ''}Level {p.level}</div>
