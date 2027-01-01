@@ -4,7 +4,7 @@ import Warrior from '../components/Warrior.jsx';
 import { ACHIEVEMENTS, levelOf, streakOf } from '../lib/game.js';
 import { TIERS } from '../lib/constants.js';
 import { canRemind } from '../lib/reminders.js';
-import { migrate } from '../lib/storage.js';
+import { makeBackup, readBackup } from '../lib/storage.js';
 
 /* One emoji per evolution tier. Reach the tier to unlock it. */
 import { HeroArt, frameStyle, heroOf } from './items.jsx';
@@ -53,13 +53,13 @@ export default function Profile({ state, onReset, onPatch, onReminder, onRestore
   };
   const share = () => write(`${name} · Level ${level} ${tier.name}\n${streak}-day streak · ${state.totalXP.toLocaleString()} XP · ${trophies.length} trophies\nASCEND – Real Life RPG`, 'HERO CARD COPIED');
   const copy = () => {
-    const text = JSON.stringify(state);
+    const text = makeBackup(state);
     setBackup(text);
     write(text, 'BACKUP COPIED');
   };
   const restore = () => {
     try {
-      const restored = migrate(JSON.parse(backup));
+      const restored = readBackup(backup);
       if (window.confirm('Replace your current progress with this backup?')) onRestore(restored);
     } catch {
       notify('THAT IS NOT A VALID BACKUP');
