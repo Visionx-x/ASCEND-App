@@ -19,6 +19,8 @@ export default function Shop({ state, onPatch, onBack, notify }) {
       onPatch({ [item.key]: on ? null : item.value });
       return;
     }
+    // a real limit needs an online counter, so released apps do not sell limited items yet
+    if (item.limit && !import.meta.env.DEV) return notify('LIMITED ITEMS OPEN SOON');
     if (coins < item.price) return notify(`${item.price - coins} MORE COINS NEEDED`);
     if (asking !== item.id) return setAsking(item.id);
     setAsking(null);
@@ -55,13 +57,14 @@ export default function Shop({ state, onPatch, onBack, notify }) {
       ) : (
         <div className="grid grid-cols-2 gap-3">
           {!CATALOG[tab].length && <p className="col-span-2 text-center text-sm text-slate-400 py-6">Nothing here yet.</p>}
-          {CATALOG[tab].map((item) => {
+          {CATALOG[tab].filter((i) => !i.hidden || owned.includes(i.id)).map((item) => {
             const color = RARITY[item.rarity];
             const got = owned.includes(item.id);
             const on = got && state[item.key] === item.value;
             return (
               <section key={item.id} className="ui-card rounded-3xl p-3 text-center flex flex-col" style={{ background: `radial-gradient(circle at 50% 20%, ${color}55, #0a1020 70%)`, border: `1px solid ${on ? color : `${color}55`}` }}>
                 <div className="text-[11px] font-bold" style={{ color }}>{item.rarity}</div>
+                {item.limit > 0 && <div className="mx-auto mt-1 rounded-full border border-gold/60 bg-gold/15 px-2 text-[10px] font-bold text-gold">Limited · {item.limit} copies</div>}
                 <div className={`${tab === 'Heroes' ? 'h-40' : 'h-24'} flex items-center justify-center`}>
                   {tab === 'Heroes' && <HeroArt hero={item} className="h-36 w-full" />}
                   {tab === 'Titles' && <span className="font-display text-lg font-bold" style={{ color, textShadow: `0 0 12px ${color}` }}>« {item.name} »</span>}
@@ -70,7 +73,7 @@ export default function Shop({ state, onPatch, onBack, notify }) {
                 <div className="font-display text-sm font-bold text-white">{item.name}</div>
                 <div className="text-[10px] text-slate-300 mb-2 flex-1">{item.move && `Move: ${item.move}`}</div>
                 <button onClick={() => press(item)} className={`w-full py-2 rounded-xl text-xs font-bold ${got || coins >= item.price ? 'ui-go' : 'bg-white/10 text-slate-300'}`}>
-                  {on ? '✓ Equipped' : got ? 'Equip' : asking === item.id ? 'Tap to confirm' : `🪙 ${item.price}`}
+                  {on ? '✓ Equipped' : got ? 'Equip' : asking === item.id ? 'Tap to confirm' : item.limit && !import.meta.env.DEV ? 'Coming soon' : `🪙 ${item.price}`}
                 </button>
               </section>
             );

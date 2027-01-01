@@ -198,20 +198,20 @@ export default function BossBattle({ state, name, hp, max }) {
       </div>
 
       {hit && createPortal(
-        <div key={hit.id} onClick={() => setHit(null)} role="status" className="bb-screen fixed inset-0 z-[90] flex items-center justify-center overflow-hidden p-4" style={{ background: `radial-gradient(circle at 50% 45%, ${color}40, #02040af5 70%)` }}>
+        <div key={hit.id} onClick={() => setHit(null)} role="status" className="bb-screen fixed inset-0 z-[90] flex items-center justify-center overflow-hidden p-4" style={{ background: `radial-gradient(circle at 50% 45%, ${color}40, #02040ab3 70%)`, backdropFilter: 'blur(28px)', WebkitBackdropFilter: 'blur(28px)' }}>
           <div className="bb-fx bb-flash pointer-events-none absolute inset-0 opacity-0" style={{ background: color }} />
           {hero && (
-            <div aria-label="Your warrior" className="bb-title absolute left-3 top-3 w-20 rounded-2xl border-2 bg-black/70 p-1 text-center" style={{ borderColor: color }}>
-              <Warrior state={state} bare />
-              <div className="font-display text-[11px] font-bold text-white">LVL {levelOf(state)}</div>
+            <div aria-label="Your warrior" className="bb-title absolute left-2 rounded-xl border bg-black/70 p-0.5 text-center" style={{ borderColor: color, top: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}>
+              <div className="w-12 h-12 overflow-hidden"><div className="w-40 origin-top-left" style={{ transform: 'scale(0.3)' }}><Warrior state={state} bare /></div></div>
+              <div className="font-display text-[9px] font-bold text-white">LVL {levelOf(state)}</div>
             </div>
           )}
           <div className={`relative w-full max-w-sm ${tier === 4 ? 'bb-quake' : 'bb-shake'}`}>
-            <div className="bb-title text-center font-display text-2xl font-bold tracking-[0.2em] mb-8" style={{ color, textShadow: `0 0 18px ${color}` }}>{style}</div>
+            <div className="bb-title text-center font-display text-xl font-bold tracking-[0.15em] mb-[min(2rem,3vh)] px-12" style={{ color, textShadow: `0 0 18px ${color}` }}>{style}</div>
             <div className="flex items-center justify-between">
               <div className="relative w-1/2">
                 <div className="bb-fx bb-aura absolute inset-0 rounded-full border-4" style={{ borderColor: color, boxShadow: `0 0 30px ${color}, inset 0 0 30px ${color}` }} />
-                <div className={MOVES[tier]}>{hero ? <HeroArt hero={hero} className="w-full h-48" /> : <Warrior state={state} bare />}</div>
+                <div className={MOVES[tier]}>{hero ? <HeroArt hero={hero} className="w-full h-[min(12rem,28vh)]" /> : <Warrior state={state} bare />}</div>
               </div>
               <div className="relative w-1/2">
                 <div className="bb-hurt"><Monster dead={!left} className="w-full" /></div>
@@ -219,11 +219,11 @@ export default function BossBattle({ state, name, hp, max }) {
                 {Array.from({ length: 12 }, (_, i) => (
                   <span key={i} className="bb-fx bb-spark absolute left-1/2 top-1/2 h-1 w-5 origin-left rounded-full opacity-0" style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#fff' : color }} />
                 ))}
-                <div className="bb-num absolute inset-x-0 top-1/4 text-center font-display text-6xl font-bold text-gold" style={{ textShadow: '0 4px 0 #7a1020, 0 0 18px #000' }}>-{hit.damage}</div>
+                <div className="bb-num absolute inset-x-0 top-1/4 text-center font-display text-[clamp(2.25rem,12vw,3.75rem)] font-bold text-gold" style={{ textShadow: '0 4px 0 #7a1020, 0 0 18px #000' }}>-{hit.damage}</div>
               </div>
             </div>
             {boost > 0 && <div className="text-center text-xs font-display tracking-widest text-gold mt-4">WARRIOR BONUS +{boost}%</div>}
-            <div className="text-center font-display text-2xl font-bold tracking-widest text-white mt-6 mb-3">{left ? name : 'BOSS DEFEATED! 🏆'}</div>
+            <div className="text-center font-display text-2xl font-bold tracking-widest text-white mt-[min(1.5rem,3vh)] mb-3">{left ? name : 'BOSS DEFEATED! 🏆'}</div>
             {bar(hit.from)}
             <div className="text-center text-xs text-slate-400 mt-2">{left} / {max} HP · tap to skip</div>
           </div>

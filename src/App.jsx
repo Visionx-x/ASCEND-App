@@ -16,6 +16,7 @@ import About from './pages/About.jsx';
 import Chest from './pages/Chest.jsx';
 import Shop from './pages/Shop.jsx';
 import Owner from './pages/owner/Owner.jsx';
+import { heroOf } from './pages/items.jsx';
 import * as game from './lib/game.js';
 import { loadState, saveState } from './lib/storage.js';
 import { playChime } from './lib/sound.js';
@@ -41,6 +42,20 @@ export default function App() {
   // Colour the app to match the current character
   const tierNumber = Math.max(1, TIERS.filter((t) => game.levelOf(state) >= t.minLevel).length);
   useEffect(() => { document.documentElement.dataset.tier = tierNumber; }, [tierNumber]);
+
+  // An equipped hero with its own app colour overrides the tier colours
+  const equipped = heroOf(state.skin);
+  const themeColor = equipped?.theme ? equipped.themeColor : null;
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (!themeColor) return undefined;
+    const rgb = [1, 3, 5].map((i) => parseInt(themeColor.slice(i, i + 2), 16));
+    const shade = (k) => rgb.map((v) => Math.round(v * k));
+    root.setProperty('--accent', rgb.join(' '));
+    root.setProperty('--accent-2', shade(0.7).join(' '));
+    root.setProperty('--app-bg', `rgb(${shade(0.09).join(' ')})`);
+    return () => ['--accent', '--accent-2', '--app-bg'].forEach((name) => root.removeProperty(name));
+  }, [themeColor]);
 
   // Announce new achievements
   useEffect(() => {
