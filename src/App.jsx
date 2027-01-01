@@ -5,6 +5,7 @@ import MissionModal from './components/MissionModal.jsx';
 import LevelUp from './components/LevelUp.jsx';
 import BossLaugh from './components/BossLaugh.jsx';
 import Particles from './components/Particles.jsx';
+import Login from './components/Login.jsx';
 import Home from './pages/Home.jsx';
 import Missions from './pages/Missions.jsx';
 import Character from './pages/Character.jsx';
@@ -170,6 +171,7 @@ export default function App() {
       />
     ),
   };
+
   return (
     <div className="desktop-backdrop fixed inset-0 -z-0 flex items-center justify-center">
       <div className={`app-shell flex flex-col ${state.settings.reducedMotion ? 'reduced-motion' : ''}`}>
@@ -188,6 +190,7 @@ export default function App() {
         {levelUp && <LevelUp state={state} fromLevel={levelUp.from} level={levelUp.to} onClose={() => setLevelUp(null)} />}
         {state.laugh && !levelUp && <BossLaugh laugh={state.laugh} boss={game.bossOf(state)} onClose={() => patch({ laugh: null })} />}
         {toast && <div role="status" className="absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-card-emerald text-xs font-display tracking-wider text-emerald-glow whitespace-nowrap">{toast.text}</div>}
+        <Login />
       </div>
     </div>
   );

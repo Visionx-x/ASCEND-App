@@ -1,21 +1,45 @@
-/*
- * Arena data. SAMPLE ONLY for now: these players are not real.
- * Later, only loadArena changes, to read from Supabase.
- */
+/* Arena data, read from Supabase. */
+import { currentUser, supabase } from '../cloud.js';
 import { TIERS } from './constants.js';
+import { levelOf, tierIndexOf, weekStart } from './game.js';
+import { loadState } from './storage.js';
 
-export const IS_SAMPLE = true;
-
-const COUNTS = [42, 25, 14, 9, 5, 2];
+export const IS_SAMPLE = false;
 
 export async function loadArena() {
-  return TIERS.map((t, tier) => ({
-    total: COUNTS[tier] ?? 0,
-    top: Array.from({ length: Math.min(5, COUNTS[tier] ?? 0) }, (_, i) => ({
-      id: `sample-${tier}-${i}`,
-      name: `Sample Hero ${i + 1}`,
-      level: t.minLevel + 4 - i,
-      weekXP: 900 - i * 130 + tier * 60,
-    })),
+  const user = await currentUser();
+  if (!user) throw new Error('Sign in to enter the Arena');
+
+  const state = loadState();
+  const week = weekStart(state.today);
+
+  // Put my own card on the board
+  const { error } = await supabase.from('arena').upsert({
+    uid: user.uid,
+    week,
+    tier: tierIndexOf(state),
+    name: (state.name || 'WARRIOR').slice(0, 24),
+    level: levelOf(state),
+    week_xp: Object.entries(state.history).reduce((n, [day, xp]) => (day >= week ? n + xp : n), 0),
+    title: state.activeTitle || null,
+    skin: state.skin || null,
+    frame: state.frame || null,
+  });
+  if (error) throw error;
+
+  return Promise.all(TIERS.map(async (_, tier) => {
+    const { data, count, error: readError } = await supabase
+      .from('arena')
+      .select('*', { count: 'exact' })
+      .eq('week', week)
+      .eq('tier', tier)
+      .order('week_xp', { ascending: false })
+      .limit(100);
+    if (readError) throw readError;
+    return {
+      total: count ?? 0,
+      // Arena.jsx adds my own row itself
+      top: data.filter((p) => p.uid !== user.uid).map((p) => ({ ...p, id: p.uid, weekXP: p.week_xp })),
+    };
   }));
 }

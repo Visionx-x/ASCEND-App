@@ -1,6 +1,7 @@
 import { useIsOwner } from '../lib/owner.js';
 import Icon from '../components/Icon.jsx';
 import Warrior from '../components/Warrior.jsx';
+import Account from '../components/Account.jsx';
 import { HeroArt, heroOf } from './items.jsx';
 import { doneCount } from '../lib/game.js';
 
@@ -60,6 +61,9 @@ export default function More({ onOpen, state }) {
         {row('about', 'ℹ️', 'About', 'How ASCEND works')}
         {isOwner && row('owner', '🛠️', 'Owner', 'Add heroes and titles')}
       </div>
+
+      <h3 className={label}>Account</h3>
+      <Account />
     </div>
   );
 }

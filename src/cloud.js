@@ -3,7 +3,8 @@ import {
   getAuth, initializeAuth, indexedDBLocalPersistence, GoogleAuthProvider,
   signInWithCredential, signInWithPopup, signOut, onAuthStateChanged,
 } from "firebase/auth";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { createClient } from "@supabase/supabase-js";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 
@@ -19,10 +20,22 @@ const app = initializeApp({
 const auth = Capacitor.isNativePlatform()
   ? initializeAuth(app, { persistence: indexedDBLocalPersistence })
   : getAuth(app);
-const db = getFirestore(app);
+const db = getFirestore(app); // only used to read older cloud saves
+
+// Supabase holds the data. Firebase still handles login.
+export const supabase = createClient(
+  "https://ucfmndhfsxhukvtepqof.supabase.co",
+  "sb_publishable_BozpkQPG4uE5gmFY0miv5A_IP42jJzV",
+  { accessToken: async () => (auth.currentUser ? auth.currentUser.getIdToken() : null) },
+);
 
 export function watchUser(callback) {
   return onAuthStateChanged(auth, callback);
+}
+
+export async function currentUser() {
+  await auth.authStateReady();
+  return auth.currentUser;
 }
 
 export async function loginWithGoogle() {
@@ -39,16 +52,29 @@ export async function logout() {
   await signOut(auth);
 }
 
-function saveRef() {
+function userId() {
   if (!auth.currentUser) throw new Error("Not signed in");
-  return doc(db, "users", auth.currentUser.uid);
+  return auth.currentUser.uid;
 }
 
 export async function saveToCloud(data) {
-  await setDoc(saveRef(), { data: JSON.stringify(data), updatedAt: serverTimestamp() });
+  const { error } = await supabase
+    .from("saves")
+    .upsert({ uid: userId(), data, updated_at: new Date().toISOString() });
+  if (error) throw error;
 }
 
 export async function loadFromCloud() {
-  const snap = await getDoc(saveRef());
-  return snap.exists() ? JSON.parse(snap.data().data) : null;
+  const uid = userId();
+  const { data, error } = await supabase.from("saves").select("data").eq("uid", uid).maybeSingle();
+  if (error) throw error;
+  if (data) return data.data;
+  // Nothing in Supabase yet: look for an older save in Firestore
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    return snap.exists() ? JSON.parse(snap.data().data) : null;
+  } catch (e) {
+    if (e.code === "permission-denied") return null;
+    throw e;
+  }
 }
