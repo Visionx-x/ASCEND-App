@@ -162,6 +162,7 @@ export function rollover(s, today = dayKey()) {
   let lost = 0;
   let missed = 0;
   let charged = 0;
+  const missedLog = [...(s.missedLog || [])];
   for (let day = s.today; day < today; day = shiftDay(day, 1)) {
     // Missions that were due and not done. Ones added that same day are not punished.
     const skipped = s.missions.filter((m) => {
@@ -173,6 +174,7 @@ export function rollover(s, today = dayKey()) {
       lost += Math.min(MAX_DAILY_LOSS, Math.round(xp * PENALTY));
       missed += skipped.length;
       charged += 1;
+      missedLog.push({ day, names: skipped.map((m) => m.title), xp: Math.min(MAX_DAILY_LOSS, Math.round(xp * PENALTY)) });
     }
     if ((s.history[day] || 0) > 0) {
       streak += 1;
@@ -183,7 +185,7 @@ export function rollover(s, today = dayKey()) {
       else streak = 0;
     }
   }
-  const next = { ...s, today, done: {}, baseStreak: streak, shields };
+  const next = { ...s, today, done: {}, baseStreak: streak, shields, missedLog: missedLog.slice(-7) };
   if (!lost) return sealBoss(next);
   // The lost XP makes this week's boss stronger
   const start = weekStart(today);
