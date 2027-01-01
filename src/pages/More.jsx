@@ -1,3 +1,5 @@
+import { SHOW_OWNER } from '../lib/owner.js';
+
 /* Add a new feature here: [page id, emoji, title, short text, colour]. */
 const ITEMS = [
   ['profile', '🪪', 'Profile', 'Hero ID, avatars and backup', '#3896ff'],
@@ -7,8 +9,8 @@ const ITEMS = [
   ['about', 'ℹ️', 'About', 'How ASCEND works', '#2df0a0'],
 ];
 
-// the Owner button exists only while you run the app on your own computer
-if (import.meta.env.DEV) ITEMS.push(['owner', '🛠️', 'Owner', 'Add heroes and titles', '#ffa63d']);
+// Owner button: controlled by the switch in lib/owner.js
+if (SHOW_OWNER) ITEMS.push(['owner', '🛠️', 'Owner', 'Add heroes and titles', '#ffa63d']);
 
 export default function More({ onOpen }) {
   return (

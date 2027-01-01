@@ -15,6 +15,8 @@ export default function Owner({ state, onPatch, onBack, notify }) {
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   const send = async (body) => {
+    // Saving heroes and titles writes files, which only works on the PC
+    if (!import.meta.env.DEV) { notify('ADD OR EDIT ON PC: npm run dev'); return false; }
     const res = await fetch('/__owner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     notify(res.ok ? 'SAVED' : (await res.text()) || 'NOT SAVED');
     return res.ok;

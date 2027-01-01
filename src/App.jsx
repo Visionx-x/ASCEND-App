@@ -22,6 +22,7 @@ import { loadState, saveState } from './lib/storage.js';
 import { playChime } from './lib/sound.js';
 import { ATTR_META, TIERS } from './lib/constants.js';
 import { askPermission, canRemind, syncReminders } from './lib/reminders.js';
+import { SHOW_OWNER } from './lib/owner.js';
 import './theme.css';
 import './mobile.css';
 
@@ -139,7 +140,7 @@ export default function App() {
     about: <About onBack={() => setTab('more')} />,
     chest: <Chest state={state} onPatch={patch} onBack={() => setTab('more')} />,
     shop: <Shop state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
-    owner: import.meta.env.DEV && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
+    owner: SHOW_OWNER && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
     profile: (
       <Profile
         state={state}
