@@ -13,6 +13,9 @@ import Profile from './pages/Profile.jsx';
 import Arena from './pages/Arena.jsx';
 import More from './pages/More.jsx';
 import About from './pages/About.jsx';
+import Chest from './pages/Chest.jsx';
+import Shop from './pages/Shop.jsx';
+import Owner from './pages/owner/Owner.jsx';
 import * as game from './lib/game.js';
 import { loadState, saveState } from './lib/storage.js';
 import { playChime } from './lib/sound.js';
@@ -119,6 +122,9 @@ export default function App() {
     arena: <Arena state={state} />,
     more: <More onOpen={setTab} />,
     about: <About onBack={() => setTab('more')} />,
+    chest: <Chest state={state} onPatch={patch} onBack={() => setTab('more')} />,
+    shop: <Shop state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
+    owner: import.meta.env.DEV && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
     profile: (
       <Profile
         state={state}

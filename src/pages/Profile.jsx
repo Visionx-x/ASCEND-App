@@ -6,6 +6,8 @@ import { canRemind } from '../lib/reminders.js';
 import { migrate } from '../lib/storage.js';
 
 /* One emoji per evolution tier. Reach the tier to unlock it. */
+import { HeroArt, frameStyle, heroOf } from './items.jsx';
+
 const EMOJIS = ['🎧', '⚔️', '⚡', '👑', '🔨', '🛡️'];
 const accent = 'rgb(var(--accent, 0 255 156))';
 const tint = (a) => `rgb(var(--accent, 0 255 156) / ${a})`;
@@ -71,12 +73,12 @@ export default function Profile({ state, onReset, onPatch, onReminder, onRestore
       <section className="rounded-3xl p-4" style={{ background: `linear-gradient(140deg, ${tint(0.35)}, #0a1020 70%)`, border: `1px solid ${tint(0.5)}`, boxShadow: `0 0 26px ${tint(0.22)}` }}>
         <div className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <div className="pf-pulse w-14 h-14 rounded-2xl flex items-center justify-center text-3xl bg-black/40 border-2" style={{ borderColor: accent }}>{avatar}</div>
+            <div className="pf-pulse w-14 h-14 rounded-2xl flex items-center justify-center text-3xl bg-black/40 border-2" style={{ borderColor: accent, ...frameStyle(state.frame) }}>{avatar}</div>
             <div className="font-display text-2xl font-bold text-white mt-2 break-words leading-tight">{name}</div>
             <div className="text-xs font-bold" style={{ color: accent }}>{state.activeTitle}</div>
             {state.motto && <div className="text-xs italic text-slate-300 mt-1 break-words">“{state.motto}”</div>}
           </div>
-          <div className="w-32 shrink-0"><Warrior state={state} bare /></div>
+          <div className="w-32 shrink-0">{heroOf(state.skin) ? <HeroArt hero={heroOf(state.skin)} className="w-full" /> : <Warrior state={state} bare />}</div>
         </div>
         <div className="flex justify-between text-[11px] text-slate-300 mt-3 mb-1">
           <span>Level {level}, {tier.name}</span>

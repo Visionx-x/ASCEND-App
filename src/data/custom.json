@@ -1,0 +1,21 @@
+{
+  "heroes": [
+    {
+      "name": "Luffy",
+      "rarity": "Mythic",
+      "price": 4000,
+      "color": "#fdfcfd",
+      "move": "RUBBER BARRAGE",
+      "effect": "phoenix",
+      "id": "hero-1798762665035",
+      "file": "hero-1798762665035.png"
+    }
+  ],
+  "titles": [
+    {
+      "name": "Luffy",
+      "rarity": "Mythic",
+      "price": 4000
+    }
+  ]
+}

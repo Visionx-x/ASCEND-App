@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Warrior from './Warrior.jsx';
-import { TIER_DAMAGE, tierIndexOf } from '../lib/game.js';
+import { TIER_DAMAGE, levelOf, tierIndexOf } from '../lib/game.js';
+import { HeroArt, heroOf } from '../pages/items.jsx';
 
 const STYLES = ['FURY COMBO', 'CROSS SLASH', 'STORM LIGHTNING', 'ROYAL BLADE RAIN', 'TITAN SMASH', 'LEGEND BEAM'];
 const COLORS = ['#3896FF', '#2DF0A0', '#AF82FF', '#FFC83D', '#FF5A64', '#2DFFAA'];
@@ -102,6 +103,41 @@ function Attack({ tier, color }) {
   );
 }
 
+/* Signature move of each shop hero */
+function HeroMove({ id, color }) {
+  const line = { fill: 'none', stroke: color, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  const at = (i, step = 0.1) => ({ animationDelay: `${0.6 + i * step}s` });
+  return (
+    <svg viewBox="0 0 120 120" className="bb-fx absolute inset-0 w-full h-full overflow-visible" style={{ filter: `drop-shadow(0 0 8px ${color})` }}>
+      {id === 'ninja' && [10, 32, 54, 76, 98, 44].map((x, i) => (
+        <path key={x} className="bb-drop" style={at(i, 0.07)} d={`M${x} 0v70M${x - 8} 58l8 14 8-14`} {...line} strokeWidth="4" />
+      ))}
+      {id === 'frost' && [8, 34, 60, 86].map((x, i) => (
+        <path key={x} className="bb-pop" style={at(i)} d={`M${x} 118l14-${60 + i * 14} 14 ${60 + i * 14}z`} fill={color} stroke="#fff" />
+      ))}
+      {id === 'samurai' && [20, 42, 64, 86, 50].map((y, i) => (
+        <path key={y} className="bb-bolt" style={at(i, 0.09)} d={`M-100 ${y + 20}L110 ${y}`} {...line} strokeWidth="6" />
+      ))}
+      {id === 'dragon' && [40, 62, 84].map((y, i) => (
+        <path key={y} className="bb-slash" style={at(i, 0.16)} d={`M-70 ${y}H120l-22-14M120 ${y}l-22 14`} {...line} strokeWidth="7" strokeDasharray="220" />
+      ))}
+      {id === 'reaper' && [52, 36, 20].map((r, i) => (
+        <g key={r} className="bb-pop" style={at(i, 0.15)}>
+          <circle cx="60" cy="60" r={r} {...line} strokeWidth="5" strokeDasharray="9 7" />
+          <path d={`M60 60V${60 - r}M60 60h${r / 2}`} {...line} strokeWidth="4" />
+        </g>
+      ))}
+      {id === 'phoenix' && [[30, 36], [86, 48], [44, 84], [82, 90], [60, 58]].map(([x, y], i) => (
+        <g key={i} className="bb-drop" style={at(i)}>
+          <path d={`M${x - 34} ${y - 60}L${x} ${y}`} {...line} strokeWidth="9" opacity=".6" />
+          <circle cx={x} cy={y} r={i === 4 ? 22 : 13} fill={color} stroke="#fff" strokeWidth="3" />
+        </g>
+      ))}
+      <circle className="bb-wave" cx="60" cy="60" r="40" {...line} strokeWidth="5" />
+    </svg>
+  );
+}
+
 export function Monster({ dead, className }) {
   return (
     <svg viewBox="0 0 120 120" className={className} role="img" aria-label="Boss monster" style={{ filter: dead ? 'grayscale(1) brightness(.6)' : 'drop-shadow(0 0 14px rgba(239,68,68,.6))' }}>
@@ -119,7 +155,9 @@ export function Monster({ dead, className }) {
 export default function BossBattle({ state, name, hp, max }) {
   const left = Math.max(0, hp);
   const tier = tierIndexOf(state);
-  const color = COLORS[tier];
+  const hero = heroOf(state.skin); // an equipped shop hero fights instead
+  const color = hero?.color ?? COLORS[tier];
+  const style = hero?.move ?? STYLES[tier];
   const boost = Math.round((TIER_DAMAGE[tier] - 1) * 100);
   const before = useRef({ name, hp: left });
   const [hit, setHit] = useState(null);
@@ -147,6 +185,7 @@ export default function BossBattle({ state, name, hp, max }) {
     <section className="glass-card rounded-2xl p-4">
       <style>{CSS}</style>
       <div className="flex items-center gap-3">
+        {hero && <HeroArt hero={hero} className="w-12 h-16 shrink-0" />}
         <Monster dead={!left} className="bb-idle w-16 h-16 shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="flex justify-between gap-2 mb-1.5">
@@ -154,23 +193,29 @@ export default function BossBattle({ state, name, hp, max }) {
             <span className="text-xs font-grotesk text-red-300 shrink-0">{left ? `${left} / ${max} HP` : '☠ DEFEATED'}</span>
           </div>
           {bar()}
-          <p className="text-[11px] text-slate-400 mt-1.5">Weekly boss · {STYLES[tier]}{boost > 0 ? ` · +${boost}% damage` : ''}</p>
+          <p className="text-[11px] text-slate-400 mt-1.5">Weekly boss · {style}{boost > 0 ? ` · +${boost}% damage` : ''}</p>
         </div>
       </div>
 
       {hit && createPortal(
         <div key={hit.id} onClick={() => setHit(null)} role="status" className="bb-screen fixed inset-0 z-[90] flex items-center justify-center overflow-hidden p-4" style={{ background: `radial-gradient(circle at 50% 45%, ${color}40, #02040af5 70%)` }}>
           <div className="bb-fx bb-flash pointer-events-none absolute inset-0 opacity-0" style={{ background: color }} />
+          {hero && (
+            <div aria-label="Your warrior" className="bb-title absolute left-3 top-3 w-20 rounded-2xl border-2 bg-black/70 p-1 text-center" style={{ borderColor: color }}>
+              <Warrior state={state} bare />
+              <div className="font-display text-[11px] font-bold text-white">LVL {levelOf(state)}</div>
+            </div>
+          )}
           <div className={`relative w-full max-w-sm ${tier === 4 ? 'bb-quake' : 'bb-shake'}`}>
-            <div className="bb-title text-center font-display text-2xl font-bold tracking-[0.2em] mb-8" style={{ color, textShadow: `0 0 18px ${color}` }}>{STYLES[tier]}</div>
+            <div className="bb-title text-center font-display text-2xl font-bold tracking-[0.2em] mb-8" style={{ color, textShadow: `0 0 18px ${color}` }}>{style}</div>
             <div className="flex items-center justify-between">
               <div className="relative w-1/2">
                 <div className="bb-fx bb-aura absolute inset-0 rounded-full border-4" style={{ borderColor: color, boxShadow: `0 0 30px ${color}, inset 0 0 30px ${color}` }} />
-                <div className={MOVES[tier]}><Warrior state={state} bare /></div>
+                <div className={MOVES[tier]}>{hero ? <HeroArt hero={hero} className="w-full h-48" /> : <Warrior state={state} bare />}</div>
               </div>
               <div className="relative w-1/2">
                 <div className="bb-hurt"><Monster dead={!left} className="w-full" /></div>
-                <Attack tier={tier} color={color} />
+                {hero ? <HeroMove id={hero.effect} color={color} /> : <Attack tier={tier} color={color} />}
                 {Array.from({ length: 12 }, (_, i) => (
                   <span key={i} className="bb-fx bb-spark absolute left-1/2 top-1/2 h-1 w-5 origin-left rounded-full opacity-0" style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#fff' : color }} />
                 ))}

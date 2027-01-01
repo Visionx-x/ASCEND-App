@@ -1,6 +1,7 @@
 import Warrior from '../components/Warrior.jsx';
 import BossBattle from '../components/BossBattle.jsx';
 import MissionCard, { TimerButton } from '../components/MissionCard.jsx';
+import { HeroArt, heroOf } from './items.jsx';
 import { AttrIcon } from '../components/Icons.jsx';
 import { ATTR_META, SLOTS } from '../lib/constants.js';
 import { bossOf, completionPct, dailyXP, doneCount, streakOf, todaysMissions } from '../lib/game.js';
@@ -18,7 +19,13 @@ export default function Home({ state, heroRef, onToggle, onAdd, timerProps }) {
     <div className="ui-app space-y-4">
 
       <section ref={heroRef} className="ui-panel rounded-[28px] p-1.5">
-        <Warrior state={state} />
+        {heroOf(state.skin) ? (
+          <div className="relative rounded-[22px] px-3 pt-3 pb-4 text-center" style={{ background: `radial-gradient(circle at 50% 40%, ${heroOf(state.skin).color}55, #070d20 72%)` }}>
+            <HeroArt hero={heroOf(state.skin)} className="ui-float w-full h-64" />
+            <div className="font-display text-2xl font-bold text-white mt-2">{heroOf(state.skin).name}</div>
+            <div className="text-xs font-bold" style={{ color: heroOf(state.skin).color }}>{heroOf(state.skin).rarity} hero{state.activeTitle ? ` · ${state.activeTitle}` : ''}</div>
+          </div>
+        ) : <Warrior state={state} />}
       </section>
 
       {next ? (
