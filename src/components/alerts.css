@@ -1,0 +1,8 @@
+.al-back { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: #02040acc; backdrop-filter: blur(10px); }
+.al-card { width: 100%; max-width: 320px; text-align: center; padding: 22px 20px 12px; border-radius: 28px; background: #101624; border: 1px solid rgb(var(--accent) / .6); box-shadow: 0 0 40px rgb(var(--accent) / .35); animation: al-pop .45s cubic-bezier(.2,.9,.3,1.5) both; }
+.al-icon { width: 76px; height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: #ffd45e; border: 2px solid #ffd45e; transform: rotate(45deg); border-radius: 20px; background: #ffd45e1f; animation: al-glow 1.6s ease-in-out infinite; }
+.al-icon svg { transform: rotate(-45deg); }
+@keyframes al-pop { from { transform: scale(.6) translateY(30px); opacity: 0; } }
+@keyframes al-glow { 50% { box-shadow: 0 0 24px #ffd45e99; } }
+.al-still .al-card, .al-still .al-icon { animation: none; }
+@media (prefers-reduced-motion: reduce) { .al-card, .al-icon { animation: none; } }

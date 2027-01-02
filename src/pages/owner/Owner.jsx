@@ -6,9 +6,10 @@ import SupportTab from '../../components/owner/SupportTab.jsx';
 import ItemsTab from '../../components/owner/ItemsTab.jsx';
 import ShopEditor from './ShopEditor.jsx';
 import OwnerShop from './OwnerShop.jsx';
+import LegalTab from '../../components/owner/LegalTab.jsx';
 
-const TABS = { Overview: '📊', Orders: '💰', Support: '💬', Users: '👥', Offers: '🎁', Shop: '🛒', Tools: '🛠️' };
-const PAGES = { Overview: OverviewTab, Orders: OrdersTab, Support: SupportTab, Users: UsersTab, Offers: ItemsTab, Shop: ShopEditor, Tools: OwnerShop };
+const TABS = { Legal: '📜', Overview: '📊', Orders: '💰', Support: '💬', Users: '👥', Offers: '🎁', Shop: '🛒', Tools: '🛠️' };
+const PAGES = { Legal: LegalTab, Overview: OverviewTab, Orders: OrdersTab, Support: SupportTab, Users: UsersTab, Offers: ItemsTab, Shop: ShopEditor, Tools: OwnerShop };
 
 export default function Owner(props) {
   const [tab, setTab] = useState('Overview');

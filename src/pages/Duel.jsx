@@ -52,7 +52,7 @@ export function DuelBanner({ onOpen }) {
       <span className="w-11 h-11 shrink-0 flex items-center justify-center text-amber-300"><Swords className="w-8 h-8" /></span>
       <span className="flex-1">
         <span className="block font-display text-base font-bold text-white">Friend Duel</span>
-        <span className="block text-xs text-slate-400">Most XP in 7 days wins.</span>
+        <span className="block text-xs text-slate-400">Win the fight, win 50 coins.</span>
       </span>
       {waiting > 0 && <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">{waiting} new</span>}
       <span className="text-slate-400" aria-hidden="true">›</span>
@@ -72,24 +72,46 @@ const Art = ({ skin, state }) => {
   );
 };
 
-// full screen "versus" moment
+// full screen "versus" fight
 function Versus({ duel, state, onClose }) {
   const total = duel.my_xp + duel.rival_xp;
   const mine = total ? (duel.my_xp / total) * 100 : 50;
+  const ended = duel.over && duel.final;
+  const won = duel.my_xp > duel.rival_xp;
+  const lost = duel.my_xp < duel.rival_xp;
   const result = !duel.over ? `${duel.days_left} ${duel.days_left === 1 ? 'day' : 'days'} left`
     : !duel.final ? 'Waiting for the last XP'
-      : duel.my_xp > duel.rival_xp ? 'Victory' : duel.my_xp < duel.rival_xp ? 'Defeat' : 'Draw';
+      : won ? 'Victory' : lost ? 'Defeat' : 'Draw';
+  const side = (ahead, behind) => `${ahead ? 'du-lead' : ''} ${ended && ahead ? 'du-won' : ''} ${ended && behind ? 'du-lost' : ''}`;
+  const crown = <svg viewBox="0 0 24 24" className="du-crown" aria-hidden="true"><path d="M3 18h18M4 15L3 6l5 4 4-6 4 6 5-4-1 9z" /></svg>;
+
   return createPortal(
-    <div role="dialog" aria-label={`Duel against ${duel.rival}`} onClick={onClose} className={`du-stage ${state.settings.reducedMotion ? 'du-still' : ''}`}>
-      <div className="du-half du-left"><div className="du-art"><Art skin={state.skin} state={state} /></div><div className="du-name">{state.name || 'You'}</div><div className="du-xp">{duel.my_xp.toLocaleString()} XP</div></div>
-      <div className="du-half du-right"><div className="du-art"><Art skin={duel.rival_skin} /></div><div className="du-name">{duel.rival || 'Friend'}</div><div className="du-xp">{duel.rival_xp.toLocaleString()} XP</div></div>
-      <div className="du-slash" />
+    <div role="dialog" aria-label={`Duel against ${duel.rival}`} onClick={onClose} className={`du-stage ${ended ? 'du-ended' : 'du-live'} ${state.settings.reducedMotion ? 'du-still' : ''}`}>
+      <div className="du-arena">
+        <div className="du-half du-left">
+          <div className={`du-fighter ${side(won, lost)}`}>{ended && won && crown}<div className="du-art"><Art skin={state.skin} state={state} /></div></div>
+          <div className="du-name">{state.name || 'You'}</div><div className="du-xp">{duel.my_xp.toLocaleString()} XP</div>
+        </div>
+        <div className="du-half du-right">
+          <div className={`du-fighter ${side(lost, won)}`}>{ended && lost && crown}<div className="du-art"><Art skin={duel.rival_skin} /></div></div>
+          <div className="du-name">{duel.rival || 'Friend'}</div><div className="du-xp">{duel.rival_xp.toLocaleString()} XP</div>
+        </div>
+        <svg className="du-slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="58" y1="0" x2="42" y2="100" vectorEffect="non-scaling-stroke" /></svg>
+        {!ended && (
+          <div className="du-impact" aria-hidden="true">
+            <svg viewBox="-50 -50 100 100"><path d="M0-48L9-14L38-32L17-4L48 6L15 13L26 44L2 20L-18 46L-14 13L-48 16L-19-3L-40-30L-10-15Z" /></svg>
+          </div>
+        )}
+      </div>
       <div className="du-flash" />
-      {[20, 38, 52, 66, 82].map((y, i) => <i key={y} className="du-spark" style={{ top: `${y}%`, animationDelay: `${0.9 + i * 0.25}s` }} />)}
+      {ended && won && Array.from({ length: 12 }, (_, i) => <i key={i} className="du-coin" style={{ left: `${(i * 8 + 4) % 96}%`, animationDelay: `${1 + (i % 6) * 0.22}s` }} />)}
       <div className="du-vs">VS</div>
       <div className="du-foot">
         <div className="du-bar"><div style={{ width: `${mine}%` }} /></div>
         <div className="font-display text-2xl font-bold text-white mt-3">{result}</div>
+        {ended && duel.my_coins > 0 && <div className="du-prize text-amber-300">+{duel.my_coins} coins</div>}
+        {ended && duel.my_coins < 0 && <div className="du-prize text-rose-400">{duel.my_coins} coins</div>}
+        {!ended && <div className="text-xs font-bold text-amber-300 mt-1">Winner +50 coins · Loser -10 · both need 300 XP</div>}
         <div className="text-xs text-slate-400 mt-1">Tap to close</div>
       </div>
     </div>,
