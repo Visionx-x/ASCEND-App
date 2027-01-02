@@ -1,0 +1,21 @@
+import { useState } from 'react';
+import { OwnerHub } from '../../components/Hub.jsx';
+import OwnerShop from './OwnerShop.jsx';
+
+const TABS = ['Overview', 'Users', 'Support', 'Items', 'Shop'];
+
+export default function Owner(props) {
+  const [tab, setTab] = useState('Overview');
+  return (
+    <div className="ui-app view-enter space-y-3">
+      <button onClick={props.onBack} className="ui-panel rounded-full px-4 py-2 text-xs text-slate-200">‹ Back</button>
+      <h2 className="font-display text-2xl font-bold text-white">Owner</h2>
+      <div className="flex gap-1 overflow-x-auto" role="tablist">
+        {TABS.map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`shrink-0 px-4 py-2 rounded-xl text-sm font-bold ${tab === t ? 'ui-go' : 'ui-panel text-slate-300'}`}>{t}</button>
+        ))}
+      </div>
+      {tab === 'Shop' ? <OwnerShop {...props} /> : <OwnerHub tab={tab} notify={props.notify} />}
+    </div>
+  );
+}

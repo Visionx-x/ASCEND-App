@@ -1,0 +1,42 @@
+import ShopEditor from './ShopEditor.jsx';
+import { useState } from 'react';
+import { OwnerHub } from '../../components/Hub.jsx';
+import { OwnerChats, useSupport, waitingCount } from '../../components/Chat.jsx';
+import OwnerShop from './OwnerShop.jsx';
+
+const TABS = [
+  ['Overview', '📊', 'Your app today'],
+  ['Users', '👥', 'Everyone who signed in'],
+  ['Support', '💬', 'One chat for each user'],
+  ['Items', '🎁', 'Limited-time items on Home'],
+  ['Shop', '🛒', 'Heroes and titles'],
+  ['Tools', '🛠️', 'Testing tools'],
+];
+
+export default function Owner(props) {
+  const [tab, setTab] = useState('Overview');
+  const [rows, reload] = useSupport(false);
+  const waiting = waitingCount(rows);
+  return (
+    <div className="ui-app view-enter space-y-3">
+      <button onClick={props.onBack} className="ui-panel rounded-full px-4 py-2 text-xs text-slate-200">‹ Back</button>
+      <div className="grid grid-cols-6 gap-1.5" role="tablist">
+        {TABS.map(([name, icon]) => (
+          <button key={name} role="tab" aria-selected={tab === name} onClick={() => setTab(name)} className={`relative rounded-2xl py-2 text-center ${tab === name ? 'ui-go' : 'ui-panel text-slate-300'}`}>
+            <span className="block text-xl">{icon}</span>
+            <span className="block text-[10px] font-bold">{name}</span>
+            {name === 'Support' && waiting > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{waiting}</span>}
+          </button>
+        ))}
+      </div>
+      <div>
+        <h2 className="font-display text-2xl font-bold text-white">{tab}</h2>
+        <p className="text-xs text-slate-400">{TABS.find((t) => t[0] === tab)[2]}</p>
+      </div>
+      {tab === 'Support' && <OwnerChats rows={rows} reload={reload} notify={props.notify} />}
+      {tab === 'Shop' && <ShopEditor notify={props.notify} />}
+      {tab === 'Tools' && <OwnerShop {...props} />}
+      {['Overview', 'Users', 'Items'].includes(tab) && <OwnerHub key={tab} tab={tab} notify={props.notify} />}
+    </div>
+  );
+}

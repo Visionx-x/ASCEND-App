@@ -1,3 +1,5 @@
+import PurchaseSync from './components/PurchaseSync.jsx';
+import { LimitedBanner } from './components/Hub.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
@@ -177,7 +179,7 @@ export default function App() {
       <div className={`app-shell flex flex-col ${state.settings.reducedMotion ? 'reduced-motion' : ''}`}>
         <Particles ref={fx} ambient={state.settings.ambientParticles && !state.settings.reducedMotion} />
         <Header state={state} unread={unread} onBell={() => { setUnread(false); notify(`STREAK · ${game.streakOf(state)} DAYS`); }} onProfile={() => setTab('profile')} />
-        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24">{pages[tab]}</main>
+        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24"><PurchaseSync state={state} onPatch={patch} />{tab === 'home' && <LimitedBanner owned={state.owned} onPatch={patch} />}{pages[tab]}</main>
         <BottomNav active={tab} onChange={setTab} onAdd={add} />
         {editing && (
           <MissionModal

@@ -1,3 +1,4 @@
+import ProfileOrbit from '../components/ProfileOrbit.jsx';
 import Icon from '../components/Icon.jsx';
 import { useState } from 'react';
 import Warrior from '../components/Warrior.jsx';
@@ -72,17 +73,7 @@ export default function Profile({ state, onReset, onPatch, onReminder, onRestore
 
       {/* Compact hero card: details on the left, character on the right */}
       <section className="rounded-3xl p-4" style={{ background: `linear-gradient(140deg, ${tint(0.35)}, #0a1020 70%)`, border: `1px solid ${tint(0.5)}`, boxShadow: `0 0 26px ${tint(0.22)}` }}>
-        <div className="flex items-center gap-4">
-          <div className="pf-pulse w-24 h-24 shrink-0 rounded-full overflow-hidden flex items-center justify-center bg-black/40 border-2" style={{ borderColor: accent, ...frameStyle(state.frame) }}>
-            {heroOf(state.skin) ? <HeroArt hero={heroOf(state.skin)} className="w-full h-full" /> : <Warrior state={state} bare />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="font-display text-2xl font-bold text-white break-words leading-tight"><Icon e={avatar} /> {name}</div>
-            <div className="text-xs font-bold" style={{ color: accent }}>{state.activeTitle}</div>
-            {state.motto && <div className="text-xs italic text-slate-300 mt-1 break-words">“{state.motto}”</div>}
-            <span className="inline-block mt-2 rounded-full px-3 py-0.5 text-[10px] font-bold text-slate-300 bg-white/10">● SAVED ON DEVICE</span>
-          </div>
-        </div>
+        <ProfileOrbit state={state} onPatch={onPatch} />
         <div className="flex justify-between text-[11px] text-slate-300 mt-3 mb-1">
           <span>Level {level}, {tier.name}</span>
           <span>{next ? `${next.name} at ${next.minLevel}` : 'Final form'}</span>

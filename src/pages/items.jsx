@@ -1,3 +1,4 @@
+import { startCatalog } from '../lib/catalog.js';
 /* Heroes and new titles come from the Owner page, saved in src/data/custom.json */
 import custom from '../data/custom.json';
 
@@ -12,6 +13,8 @@ export const CATALOG = {
   Titles: [...TITLE_LIST, ...custom.titles].map((t) => ({ ...t, id: `title:${t.name}`, key: 'activeTitle', value: t.name })),
   Frames: FRAMES.map(([id, name, rarity, price]) => ({ id: `frame:${id}`, key: 'frame', value: id, name, rarity, price })),
 };
+
+startCatalog(CATALOG);
 
 export const heroOf = (id) => CATALOG.Heroes.find((h) => h.value === id);
 export const frameOf = (id) => CATALOG.Frames.find((f) => f.value === id);

@@ -32,7 +32,9 @@
       "zoom": 1.1,
       "posY": 11,
       "anim": "shine",
-      "every": 5
+      "every": 5,
+      "theme": false,
+      "themeColor": "#2e7d32"
     }
   ],
   "titles": [

@@ -1,3 +1,4 @@
+import { SupportBox } from '../components/Chat.jsx';
 import { useIsOwner } from '../lib/owner.js';
 import Icon from '../components/Icon.jsx';
 import Warrior from '../components/Warrior.jsx';
@@ -62,6 +63,8 @@ export default function More({ onOpen, state }) {
         {isOwner && row('owner', '🛠️', 'Owner', 'Add heroes and titles')}
       </div>
 
+      <SupportBox />
+      <a data-rate href="https://play.google.com/store/apps/details?id=com.habitascend.app" target="_blank" rel="noreferrer" className="ui-panel block rounded-3xl p-5 font-bold text-white">⭐ Rate the app</a>
       <h3 className={label}>Account</h3>
       <Account />
     </div>

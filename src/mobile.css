@@ -11,7 +11,7 @@
 
 /* Keep clear of the notch and the gesture bar */
 .app-shell header { padding-top: max(12px, env(safe-area-inset-top)) !important; }
-.app-shell nav { padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+.app-shell nav { padding-top: 6px !important; padding-bottom: 6px !important; }
 .app-shell main { min-height: 0; overflow-x: hidden; padding-left: 14px; padding-right: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
 
 /* Text that was too small to read on a phone */

@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react';
+import { currentUser, supabase } from '../cloud.js';
+import { useRows } from './owner/useRows.js';
+
+const CSS = `
+.lo{position:relative;overflow:hidden;border:2px solid #f2b63d;background:linear-gradient(135deg,#6b3d00,#2a1052 65%,#0f0820);animation:loGlow 2s ease-in-out infinite}
+.lo::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#ffffff55 50%,transparent 58%);transform:translateX(-100%);animation:loShine 3.5s infinite}
+.lo-art{animation:loFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 14px #f2b63d)}
+.lo-buy{background:linear-gradient(90deg,#f2b63d,#ffe08a);color:#231300;animation:loPulse 1.4s ease-in-out infinite}
+@keyframes loGlow{50%{box-shadow:0 0 30px #f2b63daa}}
+@keyframes loShine{60%,100%{transform:translateX(100%)}}
+@keyframes loFloat{50%{transform:translateY(-8px) scale(1.04)}}
+@keyframes loPulse{50%{transform:scale(1.04)}}
+.reduced-motion .lo,.reduced-motion .lo::after,.reduced-motion .lo-art,.reduced-motion .lo-buy{animation:none}
+@media (prefers-reduced-motion:reduce){.lo,.lo::after,.lo-art,.lo-buy{animation:none}}
+`;
+const ASK = 'ascend_paying'; // remembers an unfinished payment if the app closes
+
+export function LimitedBanner({ owned = [], onPatch }) {
+  const [now, setNow] = useState(Date.now());
+  const [asking, setAsking] = useState(() => JSON.parse(localStorage.getItem(ASK) || 'null'));
+  const [note, setNote] = useState('');
+  const [drops] = useRows((db) => db.from('drops').select('*').gt('ends_at', new Date().toISOString()).order('ends_at').limit(3));
+  const [settings] = useRows((db) => db.from('settings').select('*'));
+  const [orders, reload] = useRows(async (db) => {
+    const user = await currentUser();
+    return user ? db.from('orders').select('*').eq('uid', user.uid) : { data: [] };
+  });
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+
+  // Give approved purchases to the player, also after a reinstall
+  useEffect(() => {
+    const fresh = orders.filter((o) => o.status === 'approved' && o.unlock && !owned.includes(o.unlock)).map((o) => o.unlock);
+    if (fresh.length) onPatch({ owned: [...owned, ...new Set(fresh)] });
+  }, [orders, owned]);
+
+  const remember = (value) => {
+    setAsking(value);
+    if (value) localStorage.setItem(ASK, JSON.stringify(value));
+    else localStorage.removeItem(ASK);
+  };
+  const pay = async (d) => {
+    setNote('');
+    const upi = settings.find((s) => s.key === 'upi_id')?.value;
+    if (!(await currentUser())) return setNote('Sign in first (More page).');
+    if (!upi) return setNote('Payments are not open yet.');
+    const code = `ASC${Date.now().toString(36).slice(-6).toUpperCase()}`;
+    remember({ id: d.id, code });
+    window.location.href = `upi://pay?pa=${encodeURIComponent(upi)}&pn=ASCEND&am=${d.price}&cu=INR&tn=${code}`;
+  };
+  const paid = async (d) => {
+    const user = await currentUser();
+    if (!user) return setNote('Sign in first (More page).');
+    const { error } = await supabase.from('orders').insert({ uid: user.uid, email: user.email, drop_id: d.id, title: d.title, price: d.price, unlock: d.unlock, code: asking.code });
+    if (error) return setNote('Not sent. Check your internet and try again.');
+    remember(null);
+    reload();
+  };
+
+  return drops.filter((d) => Date.parse(d.ends_at) > now).map((d) => {
+    const s = Math.floor((Date.parse(d.ends_at) - now) / 1000);
+    const order = orders.filter((o) => o.drop_id === d.id).sort((a, b) => a.id - b.id).at(-1);
+    const status = order?.status;
+    return (
+      <div key={d.id} className="lo mb-3 rounded-3xl p-4">
+        <style>{CSS}</style>
+        <div className="flex items-center gap-3">
+          {d.image && <img src={d.image} alt="" className="lo-art w-28 h-28 object-contain" />}
+          <div className="flex-1 min-w-0">
+            <div className="text-[11px] font-bold text-amber-300">Limited time</div>
+            <div className="font-display text-2xl font-bold text-white break-words">{d.title}</div>
+            <div className="text-xs text-slate-200">{d.detail}</div>
+            <div className="text-xs font-bold text-red-300">Ends in {Math.floor(s / 86400)}d {Math.floor(s / 3600) % 24}h {Math.floor(s / 60) % 60}m {s % 60}s</div>
+          </div>
+        </div>
+        {d.price > 0 && (
+          <div className="mt-3 text-center text-sm text-white">
+            {status === 'approved' ? <b>✅ Unlocked. Find it in the Item Shop.</b>
+              : status === 'pending' ? <b>⏳ Payment waiting for approval</b>
+              : asking?.id === d.id ? (<>
+                <p className="mb-2">Did you pay ₹{d.price}?</p>
+                <div className="flex gap-2">
+                  <button onClick={() => paid(d)} className="ui-go flex-1 py-2.5 rounded-xl font-bold">Yes, I paid</button>
+                  <button onClick={() => remember(null)} className="flex-1 py-2.5 rounded-xl bg-white/10 font-bold">No</button>
+                </div>
+              </>) : (<>
+                {status === 'rejected' && <p className="mb-2 text-red-300">Your last payment was not found.</p>}
+                <button onClick={() => pay(d)} className="lo-buy w-full py-3 rounded-2xl font-display text-base font-bold">Buy for ₹{d.price}</button>
+              </>)}
+            {note && <p role="alert" className="mt-2 text-red-300">{note}</p>}
+          </div>
+        )}
+      </div>
+    );
+  });
+}
