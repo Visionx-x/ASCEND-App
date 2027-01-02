@@ -43,7 +43,7 @@ export function LegalViewer({ id, onClose }) {
   const [text, setText] = useState(null);
   useEffect(() => { loadDoc(id).then(setText).catch(() => setText(DEFAULTS[id])); }, [id]);
   return createPortal(
-    <div onClick={onClose} className="fixed inset-0 z-[95] flex items-center justify-center p-4" style={{ background: '#02040ad9' }}>
+    <div onClick={onClose} className="fixed inset-0 z-[100000] flex items-center justify-center p-4" style={{ background: '#02040ad9' }}>
       <div role="dialog" aria-label={TITLES[id]} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm max-h-[85vh] flex flex-col rounded-3xl border border-white/10 p-4" style={{ background: '#101624' }}>
         <div className="overflow-y-auto whitespace-pre-wrap text-sm text-slate-300 leading-relaxed">{text ?? 'Loading…'}</div>
         <button onClick={onClose} className="ui-go mt-3 shrink-0 rounded-full py-2.5 font-bold">Close</button>

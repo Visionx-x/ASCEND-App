@@ -1,3 +1,4 @@
+import { FrameArt } from './Frame.jsx';
 import './home/home.css';
 import { useEffect, useRef, useState } from 'react';
 import Warrior from './Warrior.jsx';
@@ -82,6 +83,7 @@ export default function ProfileOrbit({ state, onPatch }) {
         <div className="absolute left-1/2 top-1/2 w-32 h-32 -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden flex items-center justify-center bg-black/60" style={{ zIndex: 2, border: '3px solid rgb(var(--accent))', boxShadow: '0 0 34px rgb(var(--accent) / .7)', ...frameStyle(state.frame) }}>
           {heroOf(state.skin) ? <HeroArt hero={heroOf(state.skin)} className="w-full h-full" /> : <Warrior state={state} bare />}
         </div>
+        <div className="absolute left-1/2 top-1/2 w-32 h-32 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style={{ zIndex: 2 }}><FrameArt id={state.frame} /></div>
         {bubbles.map((b, i) => {
           const c = COLORS[i % COLORS.length];
           return (

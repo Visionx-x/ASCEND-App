@@ -1,8 +1,13 @@
 -- ASCEND: privacy policy, terms and account deletion. Run in Supabase SQL Editor.
-create or replace function public.is_owner() returns boolean language sql stable as $$
-  select coalesce(auth.jwt() ->> 'email', '') = 'yashkiller00@gmail.com'
-     and coalesce((auth.jwt() ->> 'email_verified')::boolean, false)
-$$;
+-- keeps your own is_owner() if you already have one
+do $do$ begin
+  if to_regprocedure('public.is_owner()') is null then
+    create function public.is_owner() returns boolean language sql stable as $$
+      select coalesce(auth.jwt() ->> 'email', '') = 'yashkiller00@gmail.com'
+         and coalesce((auth.jwt() ->> 'email_verified')::boolean, false)
+    $$;
+  end if;
+end $do$;
 
 create table if not exists public.legal_docs (
   id text primary key check (id in ('privacy', 'terms')),

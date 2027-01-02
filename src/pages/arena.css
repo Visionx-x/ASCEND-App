@@ -16,3 +16,29 @@
 @keyframes arRise { 15% { opacity: 1; } to { transform: translateY(-170px); opacity: 0; } }
 .reduced-motion [class*="ar-"] { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { [class*="ar-"] { animation: none !important; } }
+
+/* Champion card: takes its colour (--c) from the character or frame */
+.ar-champ { position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; padding: 14px; background: linear-gradient(150deg, color-mix(in srgb, var(--c) 38%, #0b1022), #0a0e1d 70%); border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 10px 30px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 #ffffff33; }
+.ar-champ::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 42%, #ffffff1f 50%, transparent 58%); transform: translateX(-100%); animation: arShine 5s infinite; }
+.ar-glow { position: absolute; left: -40px; top: -30px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 65%, transparent), transparent 70%); animation: arBeat 3.5s ease-in-out infinite; }
+.ar-portrait { position: relative; width: 120px; height: 120px; }
+.ar-halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--c), transparent 25%, #ffd45e 50%, transparent 75%, var(--c)); animation: arSpin 5s linear infinite; }
+.ar-face { position: absolute; inset: 6px; border-radius: 50%; background: #0a0e1d; }
+.ar-face img { scale: 1.12; }
+.ar-rank { display: inline-block; border-radius: 99px; padding: 2px 12px; font-size: 10px; font-weight: 800; color: #231600; background: linear-gradient(90deg, #ffb52e, #ffe9a3); }
+.ar-title .tt-plate { max-width: 100%; filter: drop-shadow(0 0 8px var(--c)); }
+.ar-title .tt-text { font-size: 12px; padding: 4px 18px; }
+.ar-stat { display: flex; flex-direction: column; align-items: center; border-radius: 16px; padding: 6px; background: #ffffff0f; border: 1px solid #ffffff1a; font-size: 10px; color: #cbd5e1; }
+@keyframes arShine { 45%, 100% { transform: translateX(100%); } }
+@keyframes arBeat { 50% { opacity: .6; transform: scale(1.1); } }
+.reduced-motion .ar-champ::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ar-champ::after { animation: none; } }
+
+/* champion layout 2: character and title side by side */
+.ar-champ .ar-portrait { width: 136px; height: 136px; }
+.ar-champ .ar-face img { scale: 1.15; }
+.ar-champ .ar-title .tt-text { font-size: 12px; padding: 5px 16px; letter-spacing: .06em; }
+.ar-emblem { filter: drop-shadow(0 0 10px var(--c)); animation: arFloat 3s ease-in-out infinite; margin-bottom: -4px; }
+@keyframes arFloat { 50% { transform: translateY(-5px); } }
+.reduced-motion .ar-emblem { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ar-emblem { animation: none; } }

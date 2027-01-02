@@ -1,3 +1,4 @@
+import './perf.js';
 import PurchaseSync from './components/PurchaseSync.jsx';
 import { LimitedBanner } from './components/Hub.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +17,7 @@ import Refer, { ReferBanner } from './pages/Refer.jsx';
 import Duel, { DuelBanner, DuelSync } from './pages/Duel.jsx';
 import Stats from './pages/Stats.jsx';
 import Profile from './pages/Profile.jsx';
+import { TitleShowcase } from './components/Titles.jsx';
 import Arena from './pages/Arena.jsx';
 import More from './pages/More.jsx';
 import About from './pages/About.jsx';
@@ -184,7 +186,7 @@ export default function App() {
       <div className={`app-shell flex flex-col ${state.settings.reducedMotion ? 'reduced-motion' : ''}`}>
         <Particles ref={fx} ambient={state.settings.ambientParticles && !state.settings.reducedMotion} />
         <Header state={state} onProfile={() => setTab('profile')} onOpen={setTab} />
-        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24"><PurchaseSync state={state} onPatch={patch} /><DuelSync state={state} />{tab === 'home' && <LimitedBanner owned={state.owned} onPatch={patch} />}{pages[tab]}{tab === 'about' && <AboutExtras />}{tab === 'more' && <DuelBanner onOpen={() => setTab('duel')} />}{tab === 'more' && <ReferBanner onOpen={() => setTab('refer')} />}</main>
+        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24"><PurchaseSync state={state} onPatch={patch} /><DuelSync state={state} />{tab === 'home' && <LimitedBanner owned={state.owned} onPatch={patch} />}{tab === 'profile' && <TitleShowcase title={state.activeTitle} still={state.settings.reducedMotion} />}{pages[tab]}{tab === 'about' && <AboutExtras />}</main>
         <BottomNav active={tab} onChange={setTab} onAdd={add} />
         {editing && (
           <MissionModal

@@ -8,6 +8,7 @@ const send = 'ui-go px-4 rounded-xl text-xs font-bold disabled:opacity-40';
 export function useSupport(onlyMine) {
   const [rows, setRows] = useState([]);
   const load = useCallback(async () => {
+    if (document.hidden) return;
     const user = await currentUser();
     if (!user) return setRows([]);
     let query = supabase.from('support').select('*').order('created_at', { ascending: false }).limit(500);

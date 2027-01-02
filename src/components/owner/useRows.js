@@ -5,6 +5,7 @@ import { supabase, watchUser } from '../../cloud.js';
 export function useRows(query) {
   const [rows, setRows] = useState([]);
   const load = useCallback(async () => {
+    if (document.hidden) return;
     const { data, error } = await query(supabase);
     if (error) console.error(error);
     else setRows(data || []);

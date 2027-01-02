@@ -1,10 +1,12 @@
+import { FrameArt } from '../components/Frame.jsx';
 import Guardian from '../components/Guardian.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Warrior from '../components/Warrior.jsx';
 import { loadArena } from '../lib/arena.js';
 import { TIERS } from '../lib/constants.js';
 import { levelOf, tierIndexOf, weekStart } from '../lib/game.js';
-import { HeroArt, frameStyle, heroOf } from './items.jsx';
+import { HeroArt, RARITY, frameOf, frameStyle, heroOf } from './items.jsx';
+import { Emblem, TitleBadge } from '../components/Titles.jsx';
 import './arena.css';
 
 const LEAGUE = [
@@ -19,13 +21,23 @@ const Glyph = ({ d, className = 'w-6 h-6', color = '#fff' }) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
+// white or grey character colours look washed out, so skip them
+function vivid(hex) {
+  if (!hex) return null;
+  const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return Math.max(...v) - Math.min(...v) > 60 ? hex : null;
+}
+
 function Face({ p, state, size, color }) {
   const hero = heroOf(p.skin);
   return (
+    <div className="relative mx-auto shrink-0" style={{ width: size, height: size }}>
     <div className="rounded-full overflow-hidden flex items-center justify-center mx-auto relative" style={{ width: size, height: size, clipPath: 'circle(50%)', background: `radial-gradient(circle, ${color}55, #070b16 75%)`, border: `3px solid ${color}`, ...frameStyle(p.frame) }}>
       {hero ? <HeroArt hero={hero} className="w-full h-full" />
         : p.id === 'me' ? <Warrior state={state} bare />
           : <span className="font-display font-bold text-white" style={{ fontSize: size * 0.4 }}>{p.name.charAt(0).toUpperCase()}</span>}
+    </div>
+      <FrameArt id={p.frame} />
     </div>
   );
 }
@@ -88,23 +100,29 @@ export default function Arena({ state }) {
         <Guardian key={picked} tier={picked} league={TIERS[picked].name} color={color} level={me.level} need={TIERS[picked].minLevel} />
       ) : (
         <div key={picked} className="space-y-3">
-          <section className="ar-throne ar-in" style={{ '--c': color }} aria-label={`Number one: ${name(king)}`}>
-            <div className="ar-aurora" />
-            {[10, 30, 55, 74, 90].map((x, i) => <i key={x} className="ar-ember" style={{ left: `${x}%`, animationDelay: `${i * 0.6}s` }} />)}
-            <div className="relative flex items-center gap-4">
-              <div className="shrink-0">
-                <div className="ar-crown"><Glyph d={LEAGUE[3]} className="w-8 h-8 mx-auto" color="#ffd45e" /></div>
-                <div className="relative w-24 h-24">
-                  <div className="ar-ring" />
-                  <div className="absolute inset-1"><Face p={king} state={state} size={88} color="#ffd45e" /></div>
-                </div>
+          <section className="ar-champ ar-in" style={{ '--c': vivid(heroOf(king.skin)?.color) || RARITY[frameOf(king.frame)?.rarity] || color }} aria-label={`Number one: ${name(king)}`}>
+            <div className="ar-glow" />
+            {[12, 34, 58, 80, 93].map((x, i) => <i key={x} className="ar-ember" style={{ left: `${x}%`, animationDelay: `${i * 0.6}s` }} />)}
+            <div className="relative text-center">
+              <div className="ar-crown"><Glyph d={LEAGUE[3]} className="w-8 h-8 mx-auto" color="#ffd45e" /></div>
+              <div className="ar-rank">Champion · #1</div>
+              <div className="font-display text-3xl font-bold text-white break-words leading-tight mt-1">{name(king)}</div>
+            </div>
+            <div className="relative grid grid-cols-2 items-center gap-2 mt-2">
+              <div className="ar-portrait mx-auto">
+                <div className="ar-halo" />
+                <div className="ar-face"><Face p={king} state={state} size={124} color="var(--c)" /></div>
               </div>
-              <div className="flex-1 min-w-0 text-left">
-                <span className="rounded-full px-3 py-0.5 text-[10px] font-bold text-black" style={{ background: 'linear-gradient(90deg,#ffb52e,#ffe9a3)' }}>Champion · #1</span>
-                <div className="font-display text-xl font-bold text-white mt-1 truncate">{name(king)}</div>
-                <div className="text-[11px] font-bold text-slate-300 truncate">{king.title ? `${king.title} · ` : ''}Level {king.level}</div>
-                <div className="font-display text-2xl font-bold text-amber-300">{king.weekXP.toLocaleString()} XP</div>
+              <div className="ar-title min-w-0 text-center">
+                {king.title ? (<>
+                  <Emblem name={king.title} className="ar-emblem w-full max-w-[150px] mx-auto" />
+                  <TitleBadge name={king.title} small />
+                </>) : <p className="text-xs text-slate-300">No title yet</p>}
               </div>
+            </div>
+            <div className="relative grid grid-cols-2 gap-2 mt-3">
+              <div className="ar-stat"><span className="font-display text-2xl font-bold text-amber-300">{king.weekXP.toLocaleString()}</span><span>XP this week</span></div>
+              <div className="ar-stat"><span className="font-display text-2xl font-bold text-white">{king.level}</span><span>Level</span></div>
             </div>
           </section>
 

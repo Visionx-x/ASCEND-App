@@ -1,0 +1,13 @@
+.is-scrolling .app-shell *, .is-scrolling .app-shell *::before, .is-scrolling .app-shell *::after,
+.is-hidden *, .is-hidden *::before, .is-hidden *::after { animation-play-state: paused !important; }
+
+.app-shell .app-scroll { overscroll-behavior: contain; }
+.app-shell button, .app-shell a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Phones: drop the effects that are costly to redraw on every frame */
+@media (pointer: coarse) {
+  .app-shell *, .app-shell *::before, .app-shell *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .app-shell .wob { animation: none !important; border-radius: 47% 53% 55% 45% / 52% 46% 54% 48%; }
+  .app-shell .hm-orb.wob { animation: hmBob 3.5s ease-in-out infinite !important; }
+  .app-shell .lo, .app-shell .fr-ring { animation: none !important; }
+}

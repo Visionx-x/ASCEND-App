@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { loginWithGoogle, watchUser } from '../cloud.js';
+import { LegalViewer } from './Legal.jsx';
 
 const SKIP = 'ascend_guest';
 
@@ -194,6 +195,11 @@ const CSS = `
   outline-offset: 4px;
 }
 
+.lg-agree { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; font-size: 13px; color: #d8c6ff; cursor: pointer; }
+.lg-agree input { width: 22px; height: 22px; flex: none; accent-color: #f2b63d; }
+.lg-agree button { padding: 0; border: none; background: none; color: #ffd27a; font: inherit; text-decoration: underline; cursor: pointer; }
+.lg-go:disabled { cursor: not-allowed; }
+
 @keyframes lgSpin {
   to { transform: rotate(360deg); }
 }
@@ -254,6 +260,9 @@ export default function Login() {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [agreed, setAgreed] = useState(() => localStorage.getItem('ascend-agreed') === '1');
+  const [doc, setDoc] = useState(null);
+  const agree = (yes) => { setAgreed(yes); if (yes) localStorage.setItem('ascend-agreed', '1'); else localStorage.removeItem('ascend-agreed'); };
 
   useEffect(() => {
     return watchUser((next) => {
@@ -353,9 +362,16 @@ export default function Login() {
           </p>
         ) : (
           <div className="lg-actions">
+            <label className="lg-agree">
+              <input type="checkbox" checked={agreed} onChange={(e) => agree(e.target.checked)} />
+              <span>
+                I agree to the <button type="button" onClick={(e) => { e.preventDefault(); setDoc('privacy'); }}>Privacy Policy</button> and <button type="button" onClick={(e) => { e.preventDefault(); setDoc('terms'); }}>Terms of Use</button>.
+              </span>
+            </label>
+
             <button
               onClick={signIn}
-              disabled={busy}
+              disabled={busy || !agreed}
               className="lg-go font-display"
             >
               {busy ? 'Signing in…' : 'Sign in with Google'}
@@ -376,6 +392,7 @@ export default function Login() {
           </div>
         )}
       </div>
+      {doc && <LegalViewer id={doc} onClose={() => setDoc(null)} />}
     </>
   );
 }
