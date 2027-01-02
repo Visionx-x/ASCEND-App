@@ -11,6 +11,8 @@ import Login from './components/Login.jsx';
 import Home from './pages/Home.jsx';
 import Missions from './pages/Missions.jsx';
 import Character from './pages/Character.jsx';
+import Refer, { ReferBanner } from './pages/Refer.jsx';
+import Duel, { DuelBanner, DuelSync } from './pages/Duel.jsx';
 import Stats from './pages/Stats.jsx';
 import Profile from './pages/Profile.jsx';
 import Arena from './pages/Arena.jsx';
@@ -139,7 +141,7 @@ export default function App() {
     if (editing) setEditing(null);
     else if (levelUp) setLevelUp(null);
     else if (state.laugh) patch({ laugh: null });
-    else if (['about', 'chest', 'shop', 'owner', 'profile', 'arena', 'stats'].includes(tab)) setTab('more');
+    else if (['duel', 'refer', 'about', 'chest', 'shop', 'owner', 'profile', 'arena', 'stats'].includes(tab)) setTab('more');
     else if (tab !== 'home') setTab('home');
     else return false;
     return true;
@@ -154,6 +156,8 @@ export default function App() {
     more: <More onOpen={setTab} state={state} />,
     about: <About onBack={() => setTab('more')} />,
     chest: <Chest state={state} onPatch={patch} onBack={() => setTab('more')} />,
+    duel: <Duel state={state} onBack={() => setTab('more')} />,
+    refer: <Refer state={state} onCoins={(n) => setState((s) => ({ ...s, coins: (s.coins || 0) + n }))} onBack={() => setTab('more')} notify={notify} />,
     shop: <Shop state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
     owner: isOwner && <Owner state={state} onPatch={patch} onBack={() => setTab('more')} notify={notify} />,
     profile: (
@@ -178,7 +182,7 @@ export default function App() {
       <div className={`app-shell flex flex-col ${state.settings.reducedMotion ? 'reduced-motion' : ''}`}>
         <Particles ref={fx} ambient={state.settings.ambientParticles && !state.settings.reducedMotion} />
         <Header state={state} onProfile={() => setTab('profile')} onOpen={setTab} />
-        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24"><PurchaseSync state={state} onPatch={patch} />{tab === 'home' && <LimitedBanner owned={state.owned} onPatch={patch} />}{pages[tab]}</main>
+        <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24"><PurchaseSync state={state} onPatch={patch} /><DuelSync state={state} />{tab === 'home' && <LimitedBanner owned={state.owned} onPatch={patch} />}{pages[tab]}{tab === 'more' && <DuelBanner onOpen={() => setTab('duel')} />}{tab === 'more' && <ReferBanner onOpen={() => setTab('refer')} />}</main>
         <BottomNav active={tab} onChange={setTab} onAdd={add} />
         {editing && (
           <MissionModal
