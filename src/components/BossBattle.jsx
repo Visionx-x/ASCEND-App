@@ -163,10 +163,20 @@ export default function BossBattle({ state, name, hp, max }) {
   const [hit, setHit] = useState(null);
   const width = (v) => `${Math.min(100, (v / max) * 100)}%`;
 
+  const pending = useRef(null);
+  const wait = useRef(null);
+  useEffect(() => () => clearTimeout(wait.current), []);
   useEffect(() => {
     const old = before.current;
     before.current = { name, hp: left };
-    if (old.name === name && left < old.hp) setHit({ damage: old.hp - left, from: old.hp, id: Date.now() });
+    if (old.name !== name || left >= old.hp) return;
+    pending.current = pending.current ?? old.hp; // quick second hits add up
+    clearTimeout(wait.current);
+    // let the XP bubble reach the hero before the fight covers the screen
+    wait.current = setTimeout(() => {
+      setHit({ damage: pending.current - left, from: pending.current, id: Date.now() });
+      pending.current = null;
+    }, 950);
   }, [name, left]);
 
   useEffect(() => {
@@ -182,22 +192,28 @@ export default function BossBattle({ state, name, hp, max }) {
   );
 
   return (
-    <section className="glass-card rounded-2xl p-4">
+    <section className="rounded-[28px] p-4 overflow-hidden" style={{ background: 'radial-gradient(90% 80% at 80% 20%, #7f1d1d99, transparent 70%), #100b16', border: '1px solid #ef444466', boxShadow: '0 0 28px #ef444433' }}>
       <style>{CSS}</style>
-      <div className="flex items-center gap-3">
-        {hero && <HeroArt hero={hero} className="w-12 h-16 shrink-0" />}
-        <Monster dead={!left} className="bb-idle w-16 h-16 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <div className="flex justify-between gap-2 mb-1.5">
-            <span className="font-display font-bold tracking-wider text-white truncate">{name}</span>
-            <span className="text-xs font-grotesk text-red-300 shrink-0">{left ? `${left} / ${max} HP` : 'DEFEATED'}</span>
-          </div>
-          {bar()}
-          <p className="text-[11px] text-slate-400 mt-1.5">Weekly boss · {style}{boost > 0 ? ` · +${boost}% damage` : ''}</p>
-        </div>
+      <div className="flex justify-between items-center gap-2">
+        <span className="rounded-full bg-red-500/20 px-3 py-1 text-[11px] font-bold text-red-300">Weekly boss</span>
+        <span className="text-xs font-bold text-red-300">{left ? `${left} / ${max} HP` : 'DEFEATED'}</span>
       </div>
+      <div className="flex items-end justify-between gap-2 mt-2">
+        <div className="w-28 h-36 flex items-end justify-center">
+          {hero ? <HeroArt hero={hero} className="w-full h-36" /> : <div className="w-full"><Warrior state={state} bare /></div>}
+        </div>
+        <span className="font-display text-2xl font-bold text-white/60 mb-10">VS</span>
+        <Monster dead={!left} className="bb-idle w-36 h-36" />
+      </div>
+      <div className="font-display text-2xl font-bold text-white text-center my-2 break-words">{name}</div>
+      <div className="relative">
+        {bar()}
+        <div className="absolute inset-0 pointer-events-none rounded-full" style={{ background: 'repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #100b16 calc(10% - 2px) 10%)' }} />
+      </div>
+      <p className="text-xs text-slate-400 text-center mt-2">{left ? `Finish quests to strike with ${style}` : 'You won this week!'}{boost > 0 ? ` · +${boost}% damage` : ''}</p>
 
-      {hit && createPortal(
+      
+{hit && createPortal(
         <div key={hit.id} onClick={() => setHit(null)} role="status" className="bb-screen fixed inset-0 z-[90] flex items-center justify-center overflow-hidden p-4" style={{ background: `radial-gradient(circle at 50% 45%, ${color}40, #02040ab3 70%)`, backdropFilter: 'blur(28px)', WebkitBackdropFilter: 'blur(28px)' }}>
           <div className="bb-fx bb-flash pointer-events-none absolute inset-0 opacity-0" style={{ background: color }} />
           {hero && (

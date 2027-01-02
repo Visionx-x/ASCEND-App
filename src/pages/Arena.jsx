@@ -1,22 +1,34 @@
-import Icon from '../components/Icon.jsx';
+import Guardian from '../components/Guardian.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { IS_SAMPLE, loadArena } from '../lib/arena.js';
+import Warrior from '../components/Warrior.jsx';
+import { loadArena } from '../lib/arena.js';
 import { TIERS } from '../lib/constants.js';
 import { levelOf, tierIndexOf, weekStart } from '../lib/game.js';
-
 import { HeroArt, frameStyle, heroOf } from './items.jsx';
+import './arena.css';
 
-const EMOJIS = ['🎧', '⚔️', '⚡', '👑', '🔨', '🛡️'];
-const MEDALS = ['🥇', '🥈', '🥉'];
-const CSS = `
-.ar-up{animation:arUp .45s cubic-bezier(.2,.9,.3,1.3) both}
-@keyframes arUp{from{opacity:0;transform:translateY(16px)}}
-.ar-crown{animation:arCrown 2s ease-in-out infinite}
-@keyframes arCrown{50%{transform:translateY(-5px)}}
-.reduced-motion .ar-up,.reduced-motion .ar-crown{animation:none}
-@media (prefers-reduced-motion:reduce){.ar-up,.ar-crown{animation:none}}
-`;
-const delay = (i) => ({ animationDelay: `${i * 60}ms` });
+const LEAGUE = [
+  'M4 14v-2a8 8 0 0116 0v2M4 14h3v6H4zM17 14h3v6h-3z',
+  'M4 4l11 11M20 4L9 15M6 13l5 5M18 13l-5 5M5 19l2-2M19 19l-2-2',
+  'M13 2L4 14h7l-1 8 9-12h-7z',
+  'M3 18h18M4 15L3 6l5 4 4-6 4 6 5-4-1 9z',
+  'M5 4h11v6H5zM16 5h3v4h-3M10 10v11',
+  'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',
+];
+const Glyph = ({ d, className = 'w-6 h-6', color = '#fff' }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+);
+
+function Face({ p, state, size, color }) {
+  const hero = heroOf(p.skin);
+  return (
+    <div className="rounded-full overflow-hidden flex items-center justify-center mx-auto relative" style={{ width: size, height: size, clipPath: 'circle(50%)', background: `radial-gradient(circle, ${color}55, #070b16 75%)`, border: `3px solid ${color}`, ...frameStyle(p.frame) }}>
+      {hero ? <HeroArt hero={hero} className="w-full h-full" />
+        : p.id === 'me' ? <Warrior state={state} bare />
+          : <span className="font-display font-bold text-white" style={{ fontSize: size * 0.4 }}>{p.name.charAt(0).toUpperCase()}</span>}
+    </div>
+  );
+}
 
 export default function Arena({ state }) {
   const mine = tierIndexOf(state);
@@ -25,93 +37,120 @@ export default function Arena({ state }) {
   const [failed, setFailed] = useState(false);
   const row = useRef(null);
 
+  // refresh often, so the fight for first place feels live
   useEffect(() => {
-    loadArena().then(setStages).catch(() => setFailed(true));
+    const load = () => loadArena().then((s) => { setStages(s); setFailed(false); }).catch((e) => { console.error(e); setFailed(true); });
+    load();
+    const timer = setInterval(load, 20000);
+    return () => clearInterval(timer);
   }, []);
-
-  // bring my own league into view once the row exists
   useEffect(() => {
     const box = row.current;
-    const el = box?.children[mine];
-    if (el) box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
-  }, [stages, mine]);
+    const el = box?.children[picked];
+    if (el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2 });
+  }, [!!stages, picked]);
 
-  if (failed) return <p className="text-center text-sm text-slate-400 py-10">The Arena could not load. Try again later.</p>;
-  if (!stages) return <p className="text-center text-sm text-slate-400 py-10">Entering the Arena…</p>;
+  if (!stages) return <p className="text-center text-sm text-slate-400 py-10">{failed ? 'Sign in on the More page and check your internet to enter the Arena.' : 'Entering the Arena…'}</p>;
 
   const start = weekStart(state.today);
   const me = {
-    id: 'me',
-    name: state.name || 'WARRIOR',
-    level: levelOf(state),
+    id: 'me', name: state.name || 'WARRIOR', level: levelOf(state), title: state.activeTitle, skin: state.skin, frame: state.frame,
     weekXP: Object.entries(state.history).reduce((n, [day, xp]) => (day >= start ? n + xp : n), 0),
   };
-  Object.assign(me, { title: state.activeTitle, skin: state.skin, frame: state.frame });
-  const stage = stages[picked];
-  const ranked = (picked === mine ? [...stage.top, me] : stage.top).slice().sort((a, b) => b.weekXP - a.weekXP);
+  const ranked = (picked === mine ? [...stages[picked].top, me] : [...stages[picked].top]).sort((a, b) => b.weekXP - a.weekXP);
+  const [king, ...others] = ranked;
   const myRank = ranked.findIndex((p) => p.id === 'me') + 1;
-  const total = stages.reduce((n, s) => n + s.total, 0);
   const color = TIERS[picked].color;
-  const label = (p) => `${p.name}${p.id === 'me' ? ' (you)' : ''}`;
+  const left = Math.ceil((new Date(`${start}T00:00:00`).getTime() + 7 * 86400000 - Date.now()) / 3600000);
+  const name = (p) => `${p.name}${p.id === 'me' ? ' (you)' : ''}`;
 
   return (
     <div className="ui-app view-enter space-y-4">
-      <style>{CSS}</style>
-      <section className="rounded-3xl p-4 flex items-center justify-between" style={{ background: `linear-gradient(145deg, ${color}38, #10141f 75%)`, border: `1px solid ${color}66`, boxShadow: `0 0 20px ${color}22` }}>
+      <div className="flex items-end justify-between">
         <div>
-          <div className="font-display text-2xl font-bold text-white"><Icon e="⚔" /> The Arena</div>
-          <div className="text-xs text-slate-400">{total} heroes fighting this week</div>
-          {IS_SAMPLE && <div className="mt-2 inline-block rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-[10px] font-display tracking-widest text-gold">PREVIEW · SAMPLE PLAYERS</div>}
+          <h2 className="font-display text-3xl font-bold text-white">Arena</h2>
+          <p className="text-xs text-slate-400">{stages.reduce((n, s) => n + s.total, 0)} heroes fighting this week</p>
         </div>
-        {picked === mine && (
-          <div className="text-center">
-            <div className="font-display text-4xl font-bold" style={{ color: 'rgb(var(--accent))' }}>#{myRank}</div>
-            <div className="text-[11px] text-slate-400">your rank</div>
-          </div>
-        )}
-      </section>
+        {left > 0 && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white">Ends in {Math.floor(left / 24)}d {left % 24}h</span>}
+      </div>
 
-      <h3 className="text-xs tracking-[0.15em] uppercase text-slate-400">Leagues</h3>
-      <section ref={row} className="relative flex gap-2 overflow-x-auto snap-x py-1" style={{ scrollbarWidth: 'none' }} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}>
+      <div ref={row} className="relative flex gap-3 overflow-x-auto py-2 px-1" style={{ scrollbarWidth: 'none' }} onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}>
         {TIERS.map((t, i) => (
-          <button key={t.tier} onClick={() => setPicked(i)} aria-pressed={picked === i} className="ui-card shrink-0 w-28 snap-center rounded-2xl py-3 text-center"
-            style={{ background: `linear-gradient(180deg, ${t.color}${picked === i ? '66' : '1f'}, #0a1020)`, border: `1px solid ${picked === i ? t.color : '#ffffff1a'}` }}>
-            <div className="text-3xl"><Icon e={EMOJIS[i]} /></div>
-            <div className="text-xs font-display font-bold text-white">{t.name}</div>
-            <div className="text-[10px] text-slate-400">{stages[i].total} heroes{i === mine ? ' · YOU' : ''}</div>
+          <button key={t.tier} onClick={() => setPicked(i)} aria-pressed={picked === i} className="shrink-0 w-20 text-center">
+            <span className={`ar-badge mx-auto ${picked === i ? 'ar-on' : ''}`} style={{ '--c': t.color }}><Glyph d={LEAGUE[i % LEAGUE.length]} className="w-7 h-7" /></span>
+            <span className="block text-[11px] font-bold text-white mt-1 truncate">{t.name}</span>
+            <span className="block text-[10px] text-slate-400">{i === mine ? 'Your league' : `${stages[i].total} heroes`}</span>
           </button>
         ))}
-      </section>
+      </div>
 
-      <section key={picked} className="space-y-3">
-        <h3 className="font-display text-base font-bold text-white">Top {TIERS[picked].name} this week</h3>
-        <div className="flex items-end gap-2">
-          {[1, 0, 2].filter((i) => ranked[i]).map((i) => (
-            <div key={ranked[i].id} className="ar-up flex-1 min-w-0 text-center rounded-2xl px-1 pb-3"
-              style={{ ...delay(i), paddingTop: i === 0 ? 32 : 12, background: `linear-gradient(180deg, ${color}55, #0a1020)`, border: `1px solid ${ranked[i].id === 'me' ? 'rgb(var(--accent))' : `${color}66`}`, ...frameStyle(ranked[i].frame) }}>
-              <div className={`text-3xl ${i === 0 ? 'ar-crown' : ''}`}><Icon e={MEDALS[i]} /></div>
-              <div className="text-xs font-bold text-white truncate mt-1">{label(ranked[i])}</div>
-              {heroOf(ranked[i].skin) && <HeroArt hero={heroOf(ranked[i].skin)} className="w-14 h-14 mx-auto" />}
-              {ranked[i].title && <div className="text-[10px] text-gold truncate">« {ranked[i].title} »</div>}
-              <div className="text-[10px] text-slate-400">Level {ranked[i].level}</div>
-              <div className="text-xs font-bold text-gold">{ranked[i].weekXP} XP</div>
-            </div>
-          ))}
-        </div>
-        <ol className="space-y-2" start={4} aria-label="Other ranks">
-          {ranked.slice(3).map((p, i) => (
-            <li key={p.id} className="ar-up ui-panel flex items-center gap-3 rounded-2xl px-3 py-2.5" style={{ ...delay(i + 3), ...(p.id === 'me' && { borderColor: 'rgb(var(--accent))' }), ...frameStyle(p.frame) }}>
-              <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-display font-bold text-slate-200">{i + 4}</span>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm text-white truncate">{label(p)}</div>
-                <div className="text-[10px] text-slate-400">{p.title ? `« ${p.title} » · ` : ''}Level {p.level}</div>
+      {!king ? (
+        <Guardian key={picked} tier={picked} league={TIERS[picked].name} color={color} level={me.level} need={TIERS[picked].minLevel} />
+      ) : (
+        <div key={picked} className="space-y-3">
+          <section className="ar-throne ar-in" style={{ '--c': color }} aria-label={`Number one: ${name(king)}`}>
+            <div className="ar-aurora" />
+            {[10, 30, 55, 74, 90].map((x, i) => <i key={x} className="ar-ember" style={{ left: `${x}%`, animationDelay: `${i * 0.6}s` }} />)}
+            <div className="relative flex items-center gap-4">
+              <div className="shrink-0">
+                <div className="ar-crown"><Glyph d={LEAGUE[3]} className="w-8 h-8 mx-auto" color="#ffd45e" /></div>
+                <div className="relative w-24 h-24">
+                  <div className="ar-ring" />
+                  <div className="absolute inset-1"><Face p={king} state={state} size={88} color="#ffd45e" /></div>
+                </div>
               </div>
-              <span className="text-xs font-bold text-gold">{p.weekXP} XP</span>
-            </li>
-          ))}
-        </ol>
-        {picked === mine && <p className="text-center text-xs text-slate-300">{myRank === 1 ? 'You lead your stage. Defend it!' : `${ranked[myRank - 2].weekXP - me.weekXP + 1} XP more to move up.`}</p>}
-      </section>
+              <div className="flex-1 min-w-0 text-left">
+                <span className="rounded-full px-3 py-0.5 text-[10px] font-bold text-black" style={{ background: 'linear-gradient(90deg,#ffb52e,#ffe9a3)' }}>Champion · #1</span>
+                <div className="font-display text-xl font-bold text-white mt-1 truncate">{name(king)}</div>
+                <div className="text-[11px] font-bold text-slate-300 truncate">{king.title ? `${king.title} · ` : ''}Level {king.level}</div>
+                <div className="font-display text-2xl font-bold text-amber-300">{king.weekXP.toLocaleString()} XP</div>
+              </div>
+            </div>
+          </section>
+
+          <ol className="space-y-2" start={2}>
+            {Array.from({ length: Math.max(4, others.length) }, (_, i) => {
+              const p = others[i];
+              const rank = i + 2;
+              const metal = rank === 2 ? '#cfd8e6' : rank === 3 ? '#e0915a' : '#64748b';
+              return (
+                <li key={p?.id || `open-${rank}`} className="ar-in flex items-center gap-3 rounded-2xl px-3 py-2" style={{ animationDelay: `${Math.min(i, 8) * 0.05}s`, background: p?.id === 'me' ? 'rgb(var(--accent) / .18)' : rank < 4 ? `linear-gradient(90deg, ${metal}2e, #ffffff08)` : '#ffffff08', border: `1px ${p ? 'solid' : 'dashed'} ${p?.id === 'me' ? 'rgb(var(--accent))' : `${metal}66`}` }}>
+                  <span className="w-7 text-center font-display text-lg font-bold" style={{ color: metal }}>{rank}</span>
+                  {p ? <Face p={p} state={state} size={42} color={rank < 4 ? metal : color} />
+                    : <span className="ar-open w-[42px] h-[42px] shrink-0 rounded-full flex items-center justify-center text-lg font-bold" style={{ border: `2px dashed ${metal}`, color: metal }}>?</span>}
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-bold text-white truncate">{p ? name(p) : 'Open spot'}</span>
+                    <span className="block text-[11px] text-slate-400 truncate">{p ? `Level ${p.level}${p.title ? ` · ${p.title}` : ''}` : ['Think you can take second?', 'Bronze is unclaimed. Too scared?', 'Is top five too much for you?', 'One quest could put you here.', 'Your rival has not shown up. Have you?', 'Talk less, finish quests.', 'This seat hates excuses.', 'Still watching? Take it.', 'The last seat. No excuses left.'][(rank - 2) % 9]}</span>
+                  </span>
+                  {p && <span className="text-xs font-bold text-amber-300">{p.weekXP.toLocaleString()} XP</span>}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      {picked === mine && (
+        <section className="ui-panel rounded-3xl p-4 space-y-3">
+          <h3 className="font-display text-base font-bold text-white">Prove yourself this week</h3>
+          {[[500, 'Warm up', 'Anyone can start. Can you?'], [1500, 'Contender', 'Most people stop before this.'], [3000, 'Unstoppable', 'Only the relentless get here.']].map(([goal, title, dare]) => {
+            const got = me.weekXP >= goal;
+            return (
+              <div key={goal}>
+                <div className="flex justify-between text-xs"><span className="font-bold text-white">{got ? '✓ ' : ''}{title}</span><span className={got ? 'text-emerald-400' : 'text-slate-400'}>{Math.min(me.weekXP, goal).toLocaleString()} / {goal.toLocaleString()} XP</span></div>
+                <div className="h-2 mt-1 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, (me.weekXP / goal) * 100)}%`, background: got ? '#34d399' : 'linear-gradient(90deg,#ffb52e,#ffe9a3)' }} /></div>
+                <div className="text-[11px] text-slate-400 mt-0.5">{got ? 'Conquered.' : dare}</div>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      {picked === mine && myRank > 0 && (
+        <div className="sticky bottom-0 rounded-2xl p-3 text-center text-sm font-bold text-white" style={{ background: '#101a30f2', border: '1px solid rgb(var(--accent))' }}>
+          {myRank === 1 ? 'You hold the throne. Defend it!' : `You are #${myRank}. ${(ranked[myRank - 2].weekXP - me.weekXP + 1).toLocaleString()} XP to pass ${ranked[myRank - 2].name}.`}
+        </div>
+      )}
     </div>
   );
 }

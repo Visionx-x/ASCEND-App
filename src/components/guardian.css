@@ -1,0 +1,10 @@
+.gd { background: radial-gradient(80% 60% at 50% 55%, color-mix(in srgb, var(--c) 40%, transparent), #0a0f1e 80%); border: 1px solid var(--c); }
+.gd-say { position: relative; min-height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 20px; padding: 10px 14px; background: #fff; color: #111827; font-size: 14px; font-weight: 700; }
+.gd-say::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.gd-body { margin-top: 10px; animation: gdBreathe 2.6s ease-in-out infinite; }
+.gd-body svg { filter: drop-shadow(0 0 22px var(--c)) !important; }
+.gd-cursor { animation: gdBlink .8s steps(2) infinite; }
+@keyframes gdBreathe { 50% { transform: translateY(-7px) scale(1.06); } }
+@keyframes gdBlink { 50% { opacity: 0; } }
+.reduced-motion .gd-body, .reduced-motion .gd-cursor { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gd-body, .gd-cursor { animation: none; } }

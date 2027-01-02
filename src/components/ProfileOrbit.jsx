@@ -1,3 +1,4 @@
+import './home/home.css';
 import { useEffect, useRef, useState } from 'react';
 import Warrior from './Warrior.jsx';
 import { HeroArt, frameStyle, heroOf } from '../pages/items.jsx';
@@ -85,7 +86,7 @@ export default function ProfileOrbit({ state, onPatch }) {
           const c = COLORS[i % COLORS.length];
           return (
             <button key={b.key} ref={(el) => { nodes.current[i] = el; }} onClick={() => tap(b)} aria-label={b.info}
-              className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center gap-0.5 text-white overflow-hidden"
+              className="wob absolute left-1/2 top-1/2 flex flex-col items-center justify-center gap-0.5 text-white overflow-hidden"
               style={{ width: 72, height: 72, minWidth: 72, minHeight: 72, padding: 6, borderRadius: '50%', background: `radial-gradient(circle at 50% 55%, transparent 45%, ${c}55 72%, ${c}cc 100%), ${c}1f`, border: '1px solid #ffffff59', boxShadow: `0 0 18px ${c}99, inset -6px -8px 14px ${c}99, inset 5px 6px 12px #ffffff40`, willChange: 'transform' }}>
               <span aria-hidden="true" className="absolute" style={{ left: 12, top: 7, width: 24, height: 12, borderRadius: '50%', background: 'linear-gradient(#ffffffd9, #ffffff0d)', transform: 'rotate(-28deg)' }} />
               <span aria-hidden="true" className="absolute" style={{ right: 13, bottom: 10, width: 6, height: 6, borderRadius: '50%', background: '#ffffffa6' }} />

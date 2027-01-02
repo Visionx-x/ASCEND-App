@@ -36,7 +36,6 @@ export default function App() {
   const [editing, setEditing] = useState(null); // { mission } while the form is open
   const [levelUp, setLevelUp] = useState(null);
   const [toast, setToast] = useState(null);
-  const [unread, setUnread] = useState(true);
   const isOwner = useIsOwner();
   const fx = useRef(null);
   const hero = useRef(null);
@@ -178,7 +177,7 @@ export default function App() {
     <div className="desktop-backdrop fixed inset-0 -z-0 flex items-center justify-center">
       <div className={`app-shell flex flex-col ${state.settings.reducedMotion ? 'reduced-motion' : ''}`}>
         <Particles ref={fx} ambient={state.settings.ambientParticles && !state.settings.reducedMotion} />
-        <Header state={state} unread={unread} onBell={() => { setUnread(false); notify(`STREAK · ${game.streakOf(state)} DAYS`); }} onProfile={() => setTab('profile')} />
+        <Header state={state} onProfile={() => setTab('profile')} onOpen={setTab} />
         <main ref={main} className="app-scroll flex-1 relative z-10 px-4 pt-3 pb-24"><PurchaseSync state={state} onPatch={patch} />{tab === 'home' && <LimitedBanner owned={state.owned} onPatch={patch} />}{pages[tab]}</main>
         <BottomNav active={tab} onChange={setTab} onAdd={add} />
         {editing && (

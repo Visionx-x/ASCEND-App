@@ -1,0 +1,28 @@
+.hm > * { animation: hmIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
+.hm > :nth-child(2) { animation-delay: .06s; }
+.hm > :nth-child(3) { animation-delay: .12s; }
+.hm > :nth-child(4) { animation-delay: .18s; }
+.hm > :nth-child(5) { animation-delay: .24s; }
+.hm button { transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+.hm button:active { transform: scale(.94); }
+.hm-halo { position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(transparent 55%, rgb(var(--accent) / .7), transparent 95%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0); animation: hmSpin 5s linear infinite; }
+.hm-orb { animation: hmBob 3.5s ease-in-out infinite; }
+.hm-card { background: linear-gradient(135deg, rgb(var(--accent) / .16), #0d1528 60%); border: 1px solid rgb(var(--accent) / .25); touch-action: pan-y; transition: transform .25s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes hmIn { from { opacity: 0; transform: translateY(18px); } }
+@keyframes hmSpin { to { transform: rotate(360deg); } }
+@keyframes hmBob { 50% { transform: translateY(-5px); } }
+.reduced-motion .hm > *, .reduced-motion .hm-halo, .reduced-motion .hm-orb { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hm > *, .hm-halo, .hm-orb { animation: none; } }
+
+/* Soft soap bubbles: the outline keeps changing, with a shine and a coloured rim */
+.wob { animation: wob 5s ease-in-out infinite; isolation: isolate; }
+.hm-orb.wob { position: relative; animation: hmBob 3.5s ease-in-out infinite, wob 5s ease-in-out infinite; }
+.wob::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 3px 0 8px #ff8ad855, inset -3px 2px 8px #6ef3ff66, inset 0 -4px 8px #fff3; }
+.hm-orb.wob::before { content: ''; position: absolute; left: 14px; top: 8px; width: 26px; height: 13px; border-radius: 50%; background: linear-gradient(#ffffffcc, #ffffff0d); transform: rotate(-28deg); }
+@keyframes wob {
+  0%, 100% { border-radius: 47% 53% 55% 45% / 52% 46% 54% 48%; }
+  33% { border-radius: 55% 45% 46% 54% / 45% 55% 45% 55%; }
+  66% { border-radius: 46% 54% 50% 50% / 55% 50% 50% 45%; }
+}
+.reduced-motion .wob { animation: none !important; border-radius: 47% 53% 55% 45% / 52% 46% 54% 48% !important; }
+@media (prefers-reduced-motion: reduce) { .wob { animation: none !important; } }
